@@ -334,7 +334,17 @@ function drawWidgetPreview(){
  if(type==="battery"){const n=Math.max(0,Math.min(100,Number(wval("wBattery","82"))));face.appendChild(wtext("strong","▰ "+n+"%"));const track=wtext("div","");track.className="battery-track";const fill=wtext("div","");fill.className="battery-fill";fill.style.width=n+"%";track.appendChild(fill);face.appendChild(track);face.appendChild(wtext("span",wval("wBatteryStatus","On battery")))}
  if(type==="quote"){face.appendChild(wtext("strong",body||"A little quote"));face.appendChild(wtext("span",title))}
 }
-function updateWidgetPreview(){widgetPreview.className="widget-preview size-"+widgetSize+" theme-"+widgetTheme;widgetPreview.style.background=document.getElementById("widgetCustomColour").dataset.active==="yes"?document.getElementById("widgetCustomColour").value:"";drawWidgetPreview()}
+function updateWidgetPreview(){
+ const colourInput=document.getElementById("widgetCustomColour");
+ const palette={blush:["#f4e4e8","#65505a"],sage:["#e3ece4","#4d6657"],lilac:["#ebe5f4","#625573"],vanilla:["#f4eddc","#716044"],night:["#4b4658","#ffffff"]};
+ const chosen=palette[widgetTheme]||palette.blush;
+ widgetPreview.className="widget-preview size-"+widgetSize+" theme-"+widgetTheme;
+ widgetPreview.style.backgroundColor=colourInput.dataset.active==="yes"?colourInput.value:chosen[0];
+ widgetPreview.style.color=widgetTheme==="night"&&colourInput.dataset.active!=="yes"?chosen[1]:"#514750";
+ const dimensions={small:["190px","105px"],medium:["260px","140px"],large:["100%","180px"]}[widgetSize]||["190px","105px"];
+ widgetPreview.style.width="100%";widgetPreview.style.maxWidth=dimensions[0];widgetPreview.style.minHeight=dimensions[1];
+ drawWidgetPreview();
+}
 function buildWidgetControls(type,loaded={}){
  widgetControls.innerHTML=widgetFields[type]||"";
  if(type==="photo"||type==="music"){const input=document.getElementById("wPhoto");if(loaded.photo)widgetPhoto=loaded.photo;input.addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith("image/")||f.size>8*1024*1024){document.getElementById("widgetStatus").textContent="Choose an image smaller than 8 MB.";e.target.value="";return}const reader=new FileReader();reader.onload=()=>{widgetPhoto=reader.result;updateWidgetPreview();document.getElementById("widgetStatus").textContent="Image added to your preview."};reader.readAsDataURL(f)})}
@@ -343,9 +353,18 @@ function buildWidgetControls(type,loaded={}){
  updateWidgetPreview();
 }
 widgetType.addEventListener("change",()=>{widgetPhoto="";widgetDrawing="";musicPlaying=false;buildWidgetControls(widgetType.value)});
-document.querySelectorAll("#widgetSizeChoice [data-size]").forEach(b=>b.addEventListener("click",()=>{widgetSize=b.dataset.size;document.querySelectorAll("#widgetSizeChoice [data-size]").forEach(x=>x.classList.toggle("active",x===b));updateWidgetPreview()}));
-document.querySelectorAll(".swatch[data-theme]").forEach(b=>b.addEventListener("click",()=>{widgetTheme=b.dataset.theme;document.querySelectorAll(".swatch").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("widgetCustomColour").dataset.active="";updateWidgetPreview()}));
-document.getElementById("widgetCustomColour").addEventListener("input",e=>{e.target.dataset.active="yes";document.querySelectorAll(".swatch").forEach(x=>x.classList.remove("active"));updateWidgetPreview()});
+// Use delegated touch-friendly controls so size and colour options keep working
+// even after the widget controls are rebuilt.
+const widgetStudioPanel=document.getElementById("widgetStudio");
+widgetStudioPanel.addEventListener("click",e=>{
+ const sizeButton=e.target.closest("#widgetSizeChoice [data-size]");
+ if(sizeButton){e.preventDefault();widgetSize=sizeButton.dataset.size;widgetStudioPanel.querySelectorAll("#widgetSizeChoice [data-size]").forEach(x=>{const active=x===sizeButton;x.classList.toggle("active",active);x.setAttribute("aria-pressed",String(active))});updateWidgetPreview();return}
+ const themeButton=e.target.closest(".swatch[data-theme]");
+ if(themeButton){e.preventDefault();widgetTheme=themeButton.dataset.theme;widgetStudioPanel.querySelectorAll(".swatch[data-theme]").forEach(x=>{const active=x===themeButton;x.classList.toggle("active",active);x.setAttribute("aria-pressed",String(active))});document.getElementById("widgetCustomColour").dataset.active="";updateWidgetPreview()}
+});
+const customWidgetColour=document.getElementById("widgetCustomColour");
+customWidgetColour.addEventListener("input",e=>{e.target.dataset.active="yes";widgetStudioPanel.querySelectorAll(".swatch[data-theme]").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-pressed","false")});updateWidgetPreview()});
+customWidgetColour.addEventListener("change",updateWidgetPreview);
 function readWidgets(){try{return JSON.parse(localStorage.getItem("iconStudioWidgets")||"[]")}catch(e){return []}}
 function renderWidgets(){const host=document.getElementById("savedWidgets"),items=readWidgets();if(!items.length){host.innerHTML='<div class="empty">No widgets saved yet.</div>';return}host.innerHTML=items.map(x=>'<div class="saved-card"><div class="saved-thumb" style="display:grid;place-items:center;background:'+escapeText(x.colour||"#f4e4e8")+'">'+({photo:"▧",music:"♫",drawing:"✎",note:"☷",calendar:"▦",clock:"◷",weather:"☀",battery:"▰",quote:"❝"}[x.type]||"▧")+'</div><div class="saved-info"><strong>'+escapeText(x.name||"Widget")+'</strong><small>'+escapeText(x.type)+' · '+escapeText(x.size)+' · '+escapeText(x.theme)+'</small></div><button class="small-action" data-wload="'+x.id+'">Edit</button><button class="small-action" data-wdelete="'+x.id+'">×</button></div>').join("");host.querySelectorAll("[data-wdelete]").forEach(b=>b.addEventListener("click",()=>{localStorage.setItem("iconStudioWidgets",JSON.stringify(readWidgets().filter(x=>x.id!==b.dataset.wdelete)));renderWidgets()}));host.querySelectorAll("[data-wload]").forEach(b=>b.addEventListener("click",()=>{const x=readWidgets().find(y=>y.id===b.dataset.wload);if(!x)return;widgetType.value=x.type;widgetTheme=x.theme||"blush";widgetSize=x.size||"small";widgetPhoto=x.photo||"";widgetDrawing=x.drawing||"";document.getElementById("widgetCustomColour").dataset.active=x.custom?"yes":"";if(x.custom)document.getElementById("widgetCustomColour").value=x.colour;document.querySelectorAll("#widgetSizeChoice [data-size]").forEach(y=>y.classList.toggle("active",y.dataset.size===widgetSize));document.querySelectorAll(".swatch").forEach(y=>y.classList.toggle("active",y.dataset.theme===widgetTheme&&!x.custom));buildWidgetControls(x.type,x);Object.entries(x.fields||{}).forEach(([id,val])=>{const el=document.getElementById(id);if(el)el.value=val});updateWidgetPreview();document.getElementById("widgetStatus").textContent="Saved design loaded for editing.";document.getElementById("widgetStudio").scrollIntoView({behavior:"smooth"})}))}
 document.getElementById("saveWidget").addEventListener("click",()=>{const type=widgetType.value,fields={};widgetControls.querySelectorAll("input:not([type=file]),textarea,select").forEach(el=>{if(el.id)fields[el.id]=el.value});const custom=document.getElementById("widgetCustomColour").dataset.active==="yes",name=fields.wTitle||({clock:"Clock & date",drawing:"My doodle",music:"Music widget",battery:"Battery widget",weather:"Weather widget",calendar:"Calendar widget",quote:"Quote widget"}[type]||"Notes widget");const item={id:Date.now().toString(),type,size:widgetSize,theme:widgetTheme,colour:custom?document.getElementById("widgetCustomColour").value:widgetDefaults[widgetTheme],custom,photo:widgetPhoto,drawing:widgetDrawing,fields,name};try{const all=readWidgets();all.unshift(item);localStorage.setItem("iconStudioWidgets",JSON.stringify(all));renderWidgets();document.getElementById("widgetStatus").textContent="Widget design saved in My Widgets."}catch(e){document.getElementById("widgetStatus").textContent="Could not save. Try using a smaller photo or a simpler drawing."}});
