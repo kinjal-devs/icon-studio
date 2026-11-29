@@ -26,6 +26,39 @@
 .editor-section>.field-label:first-of-type{margin-top:12px}
 .editor-section>.tool-btn:last-child,.editor-section>.editor-tools:last-child{margin-bottom:13px}
 .compare-btn{width:100%;border:1px solid var(--line);background:#fffdfa;color:var(--ink);border-radius:12px;padding:10px;font:inherit;font-size:12px;margin-top:8px}
+
+/* Phase 3 visual refresh: cute, modern app-icon studio */
+#advancedEditor{background:linear-gradient(180deg,#fffdfb 0%,#fffaf7 100%);border:1px solid #eadedb;padding:18px 15px;border-radius:25px;box-shadow:0 10px 28px #8e6f6310}
+#advancedEditor .studio-heading{padding:3px 2px 5px}
+#advancedEditor .studio-kicker{display:inline-flex;align-items:center;gap:6px;background:#f8e9ed;color:#ad7888;border-radius:30px;padding:6px 11px;font-size:10px;font-weight:800;letter-spacing:1.1px}
+#advancedEditor h2{font:700 25px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.8px;color:#55464b;margin:12px 0 5px}
+#advancedEditor .sub{font-size:12px;margin:0 0 13px;color:#98858b}
+#advancedEditor .editor-canvas-wrap{position:relative;min-height:260px;padding:18px;background:radial-gradient(circle at 15% 15%,#fff 0 8%,transparent 9%),linear-gradient(135deg,#f8e8ed,#eee9f8 52%,#e7f0e9);border:1px solid #eadde8;border-radius:23px;margin:14px 0 10px;overflow:hidden}
+#advancedEditor .editor-canvas-wrap:before{content:"ICON PREVIEW";position:absolute;top:11px;left:13px;background:#ffffffc9;color:#967b8a;border:1px solid #fff;border-radius:30px;padding:5px 9px;font-size:9px;font-weight:800;letter-spacing:1px}
+#advancedImagePreview{width:min(100%,236px);height:auto;aspect-ratio:1/1;max-height:236px;object-fit:contain;border-radius:30px;background:#fff;box-shadow:0 12px 28px #71566c24;border:7px solid #ffffffd9;position:relative;z-index:1;margin:12px auto 0}
+#advancedEditor #advancedEmpty{width:100%;max-width:230px;margin:22px auto 4px;padding:48px 18px 24px;border:2px dashed #d8c6d7;border-radius:25px;background:#ffffff9c;color:#927f91;font-size:12px}
+#advancedEditor .tool-note{font-size:11px;line-height:1.5;color:#95858d;margin:8px 2px}
+#advancedEditor #advancedStatus{background:#f5f0f8;border:1px solid #ebe1f0;border-radius:13px;padding:10px 12px;color:#85748a;font-size:11px}
+#advancedEditor .compare-btn{background:#fff;border:1px solid #e6d9e8;color:#8d718c;border-radius:14px;padding:12px;font-weight:700;margin:5px 0 12px}
+#advancedEditor .editor-section{border:1px solid #eee1e8;background:#fff;border-radius:18px;margin:11px 0;box-shadow:0 3px 12px #80627308}
+#advancedEditor .editor-section summary{padding:15px 14px;font-size:13px;color:#5e5058;gap:9px}
+#advancedEditor .editor-section summary:after{content:"＋";width:25px;height:25px;display:grid;place-items:center;background:#f8edf1;border-radius:9px;color:#b17e91;font-size:15px}
+#advancedEditor .editor-section[open] summary{background:#fff8fa;border-bottom:1px solid #f1e5eb}
+#advancedEditor .editor-section[open] summary:after{content:"−";background:#f0eafa;color:#917ca9}
+#advancedEditor .editor-section>*:not(summary){margin-left:13px;margin-right:13px}
+#advancedEditor .field-label{font-size:11px;color:#796a72;margin:13px 0 7px}
+#advancedEditor .select,#advancedEditor .field{border:1px solid #eadfe7;background:#fffdfd;border-radius:13px}
+#advancedEditor .editor-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+#advancedEditor .tool-btn{min-height:43px;border:1px solid #eadfe9;border-radius:14px;background:linear-gradient(180deg,#fff 0%,#fff9fc 100%);color:#776674;font-weight:650;font-size:11px;box-shadow:0 3px 8px #81677a0a}
+#advancedEditor .tool-btn:active{background:#f7eaf1;transform:scale(.985)}
+#advancedEditor .tool-btn.wide{grid-column:1/-1}
+#advancedEditor .editor-row{gap:9px}
+#advancedEditor input[type="color"]{border:1px solid #eadfe9;border-radius:12px;background:#fff}
+#advancedEditor .range{accent-color:#bd8fa5}
+#advancedEditor .editor-section .editor-tools:last-child{margin-bottom:14px}
+#advancedEditor .editor-section>.tool-btn:last-child{margin-bottom:14px}
+@media(max-width:360px){#advancedEditor{padding:15px 11px}#advancedImagePreview{width:min(100%,205px)}#advancedEditor .editor-section summary{padding:13px 11px}}
+
 </style>
 </head>
 <body>
@@ -50,7 +83,7 @@
 </div>
 
 <div class="panel" id="advancedEditor">
-<h2>Advanced image editor</h2><p class="sub">Fine-tune your picture before saving it as an icon.</p>
+<div class="studio-heading"><span class="studio-kicker">✦ YOUR CREATIVE SPACE</span><h2>Make your icon</h2><p class="sub">A little edit, a lot of personality. Make it yours!</p></div>
 <div class="editor-canvas-wrap"><img id="advancedImagePreview" alt="Selected image editing preview" src="" class="hidden"><canvas id="advancedCanvas" width="512" height="512" aria-label="Image editing workspace"></canvas><div id="advancedEmpty" class="empty">Your selected photo will appear here. Choose an image above to begin.</div></div>
 <p class="tool-note" id="advancedStatus" role="status">Choose an image above. Open one section at a time to keep editing simple.</p><button class="compare-btn" id="compareImage">Show original image</button>
 <details class="editor-section" open>
