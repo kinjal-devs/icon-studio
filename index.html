@@ -59,6 +59,9 @@
 #advancedEditor .editor-section>.tool-btn:last-child{margin-bottom:14px}
 @media(max-width:360px){#advancedEditor{padding:15px 11px}#advancedImagePreview{width:min(100%,205px)}#advancedEditor .editor-section summary{padding:13px 11px}}
 
+
+#advancedEditor .filter-value{float:right;min-width:48px;text-align:center;padding:3px 8px;border-radius:20px;background:#f7edf3;color:#a4778d;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}
+#advancedEditor .editor-section input[type=range]{display:block;margin:8px 0 15px}
 </style>
 </head>
 <body>
@@ -93,12 +96,13 @@
 </details>
 <details class="editor-section">
 <summary>☀️ Filters and colours</summary>
-<label class="field-label" for="brightness">Brightness</label><input class="range" id="brightness" type="range" min="50" max="150" value="100">
-<label class="field-label" for="contrast">Contrast</label><input class="range" id="contrast" type="range" min="50" max="150" value="100">
-<label class="field-label" for="saturation">Colour</label><input class="range" id="saturation" type="range" min="0" max="200" value="100">
-<label class="field-label" for="warmth">Warmth</label><input class="range" id="warmth" type="range" min="0" max="100" value="0">
+<p class="tool-note">Move any slider to preview the change on your icon instantly. Nothing is permanent until you save.</p>
+<label class="field-label" for="brightness">Brightness <span class="filter-value" id="brightnessValue">100%</span></label><input class="range" id="brightness" type="range" min="50" max="150" value="100">
+<label class="field-label" for="contrast">Contrast <span class="filter-value" id="contrastValue">100%</span></label><input class="range" id="contrast" type="range" min="50" max="150" value="100">
+<label class="field-label" for="saturation">Colour <span class="filter-value" id="saturationValue">100%</span></label><input class="range" id="saturation" type="range" min="0" max="200" value="100">
+<label class="field-label" for="warmth">Warmth <span class="filter-value" id="warmthValue">0%</span></label><input class="range" id="warmth" type="range" min="0" max="100" value="0">
 <label class="field-label" for="filterPreset">Quick filter</label><select class="select" id="filterPreset"><option value="none">Original</option><option value="soft">Soft</option><option value="warm">Warm</option><option value="muted">Muted</option><option value="bright">Bright</option></select>
-<button class="tool-btn wide" id="applyFilters">Apply changes</button>
+<button class="tool-btn wide" id="resetFilters" type="button">↺ Reset filter settings</button>
 </details>
 <details class="editor-section">
 <summary>🪄 Background</summary>
@@ -170,7 +174,19 @@ document.getElementById("rotateRight").onclick=()=>{if(!advBase){advStatus.textC
 document.getElementById("undoEdit").onclick=()=>{if(!advHistory.length)return;advFuture.push(adv.toDataURL());restoreSnapshot(advHistory.pop())};
 document.getElementById("redoEdit").onclick=()=>{if(!advFuture.length)return;advHistory.push(adv.toDataURL());restoreSnapshot(advFuture.pop())};
 document.getElementById("applyCrop").onclick=()=>{if(!advBase){advStatus.textContent="Choose an image first.";return}snapshot();const mode=document.getElementById("cropMode").value;const old=adv.toDataURL();const im=new Image();im.onload=()=>{let sw=im.width,sh=im.height;if(mode==="square"){const side=Math.min(sw,sh);sw=sh=side}else if(mode==="portrait"){sw=Math.min(sw,sh*.72)}else{sh=Math.min(sh,sw*.72)}const sx=(im.width-sw)/2,sy=(im.height-sh)/2;ctx.clearRect(0,0,512,512);ctx.drawImage(im,sx,sy,sw,sh,0,0,512,512);syncAdvancedToIcon();advStatus.textContent="Crop applied. Use undo if you want the previous framing."};im.src=old};
-document.getElementById("applyFilters").onclick=()=>{if(!advBase)return;snapshot();const b=Number(document.getElementById("brightness").value),sat=Number(document.getElementById("saturation").value),co=Number(document.getElementById("contrast").value),warm=Number(document.getElementById("warmth").value),preset=document.getElementById("filterPreset").value,old=adv.toDataURL();const im=new Image();im.onload=()=>{ctx.clearRect(0,0,512,512);let extra=preset==="soft"?" sepia(8%)":preset==="warm"?" sepia(24%)":preset==="muted"?" saturate(70%)":preset==="bright"?" brightness(108%) contrast(108%)":"";ctx.filter="brightness("+b+"%) contrast("+co+"%) saturate("+sat+"%) sepia("+warm+"%)"+extra;ctx.drawImage(im,0,0,512,512);ctx.filter="none";syncAdvancedToIcon()};im.src=old};
+let filterSourceUrl="",filterSourceImage=null,filterSnapshotTaken=false;
+function updateFilterValues(){["brightness","contrast","saturation","warmth"].forEach(id=>{const out=document.getElementById(id+"Value");if(out)out.textContent=document.getElementById(id).value+"%"})}
+function previewFilters(){
+ if(!advBase){advStatus.textContent="Choose an image first.";return}
+ if(!filterSourceUrl){filterSourceUrl=adv.toDataURL("image/png");filterSourceImage=new Image();filterSourceImage.src=filterSourceUrl;if(!filterSnapshotTaken){snapshot();filterSnapshotTaken=true}}
+ const b=Number(document.getElementById("brightness").value),sat=Number(document.getElementById("saturation").value),co=Number(document.getElementById("contrast").value),warm=Number(document.getElementById("warmth").value),preset=document.getElementById("filterPreset").value;
+ const draw=()=>{ctx.clearRect(0,0,512,512);let extra=preset==="soft"?" sepia(8%)":preset==="warm"?" sepia(24%)":preset==="muted"?" saturate(70%)":preset==="bright"?" brightness(108%) contrast(108%)":"";ctx.filter="brightness("+b+"%) contrast("+co+"%) saturate("+sat+"%) sepia("+warm+"%)"+extra;ctx.drawImage(filterSourceImage,0,0,512,512);ctx.filter="none";syncAdvancedToIcon();advStatus.textContent="Live preview — adjust the sliders until your icon looks just right."};
+ if(filterSourceImage.complete)draw();else filterSourceImage.onload=draw;
+}
+["brightness","contrast","saturation","warmth"].forEach(id=>{const el=document.getElementById(id);el.addEventListener("input",()=>{updateFilterValues();previewFilters()});el.addEventListener("change",()=>{filterSourceUrl="";filterSourceImage=null;filterSnapshotTaken=false})});
+document.getElementById("filterPreset").addEventListener("change",()=>{previewFilters();filterSourceUrl="";filterSourceImage=null;filterSnapshotTaken=false});
+document.getElementById("resetFilters").addEventListener("click",()=>{["brightness","contrast","saturation"].forEach(id=>document.getElementById(id).value="100");document.getElementById("warmth").value="0";document.getElementById("filterPreset").value="none";updateFilterValues();filterSourceUrl="";filterSourceImage=null;filterSnapshotTaken=false;previewFilters();filterSourceUrl="";filterSourceImage=null;filterSnapshotTaken=false});
+updateFilterValues();
 document.getElementById("removeTolerance").oninput=e=>document.getElementById("toleranceValue").textContent=e.target.value;
 document.getElementById("sampleBackground").onclick=()=>{waitingForSample=true;advStatus.textContent="Now tap the background area in the preview to sample its colour."};
 advPreview.onclick=e=>{if(!waitingForSample)return;const r=advPreview.getBoundingClientRect(),x=Math.max(0,Math.min(511,Math.floor((e.clientX-r.left)/r.width*512))),y=Math.max(0,Math.min(511,Math.floor((e.clientY-r.top)/r.height*512)));const d=ctx.getImageData(x,y,1,1).data;pickedColour=[d[0],d[1],d[2]];waitingForSample=false;advStatus.textContent="Background colour selected. Press Remove selected colour."};
