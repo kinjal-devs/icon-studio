@@ -14,7 +14,8 @@
 
 /* Phase 3 advanced editor */
 .editor-canvas-wrap{background:#f5f0e9;border:1px solid var(--line);border-radius:17px;padding:12px;display:grid;place-items:center;margin:12px 0}
-#advancedCanvas{display:none}\n#advancedImagePreview{display:block;width:min(100%,320px);aspect-ratio:1/1;max-height:360px;object-fit:contain;border-radius:10px;background:#fffdfa;touch-action:manipulation}
+#advancedCanvas{display:none}
+#advancedImagePreview{display:block;width:min(100%,320px);aspect-ratio:1/1;max-height:360px;object-fit:contain;border-radius:10px;background:#fffdfa;touch-action:manipulation}
 .editor-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tool-btn{border:1px solid var(--line);background:#fffdfa;border-radius:12px;padding:11px 8px;color:var(--ink);font:inherit;font-size:12px}.tool-btn:active{background:var(--soft)}.tool-btn.wide{grid-column:1/-1}.editor-row{display:flex;align-items:center;gap:10px}.editor-row>*{min-width:0}.editor-row input[type=color]{width:48px;height:39px;padding:3px;border:1px solid var(--line);border-radius:10px;background:white}.tool-note{font-size:11px;color:var(--muted);margin:8px 0}
 
 .editor-section{border:1px solid var(--line);border-radius:15px;background:#fffdfa;margin:10px 0;overflow:hidden}
@@ -164,7 +165,9 @@ function escapeText(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;",
 const adv=document.getElementById("advancedCanvas"),ctx=adv.getContext("2d",{willReadFrequently:true}),advStatus=document.getElementById("advancedStatus");
 let advBase=null,advHistory=[],advFuture=[],pickedColour=null,waitingForSample=false;
 function snapshot(){if(!advBase)return;advHistory.push(adv.toDataURL("image/png"));if(advHistory.length>20)advHistory.shift();advFuture=[]}
-const advPreview=document.getElementById("advancedImagePreview"),advEmpty=document.getElementById("advancedEmpty");\nfunction showAdvancedPreview(src){if(src){advPreview.src=src;advPreview.classList.remove("hidden");advEmpty.classList.add("hidden")}else{advPreview.removeAttribute("src");advPreview.classList.add("hidden");advEmpty.classList.remove("hidden")}}\nfunction drawBase(){ctx.clearRect(0,0,512,512);if(advBase){const scale=Math.max(512/advBase.width,512/advBase.height),w=advBase.width*scale,h=advBase.height*scale;ctx.drawImage(advBase,(512-w)/2,(512-h)/2,w,h);showAdvancedPreview(adv.toDataURL("image/png"))}else showAdvancedPreview("")}
+const advPreview=document.getElementById("advancedImagePreview"),advEmpty=document.getElementById("advancedEmpty");
+function showAdvancedPreview(src){if(src){advPreview.src=src;advPreview.classList.remove("hidden");advEmpty.classList.add("hidden")}else{advPreview.removeAttribute("src");advPreview.classList.add("hidden");advEmpty.classList.remove("hidden")}}
+function drawBase(){ctx.clearRect(0,0,512,512);if(advBase){const scale=Math.max(512/advBase.width,512/advBase.height),w=advBase.width*scale,h=advBase.height*scale;ctx.drawImage(advBase,(512-w)/2,(512-h)/2,w,h);showAdvancedPreview(adv.toDataURL("image/png"))}else showAdvancedPreview("")}
 function loadAdvanced(){if(!currentImage){advBase=null;ctx.clearRect(0,0,512,512);showAdvancedPreview("");advStatus.textContent="Choose an image above to begin.";return}advStatus.textContent="Loading your selected image…";showAdvancedPreview(currentImage);const im=new Image();im.onload=()=>{advBase=im;drawBase();advHistory=[];advFuture=[];advStatus.textContent="Your selected image is ready. Edit it below.";};im.onerror=()=>{advBase=null;showAdvancedPreview("");advStatus.textContent="This image could not be loaded. Please choose it again.";};im.src=currentImage;}
 function restoreSnapshot(url){const im=new Image();im.onload=()=>{ctx.clearRect(0,0,512,512);ctx.drawImage(im,0,0,512,512);syncAdvancedToIcon()};im.src=url}
 function syncAdvancedToIcon(){currentImage=adv.toDataURL("image/png");showAdvancedPreview(currentImage);updatePreview()}
