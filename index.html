@@ -16,6 +16,16 @@
 .editor-canvas-wrap{background:#f5f0e9;border:1px solid var(--line);border-radius:17px;padding:12px;display:grid;place-items:center;margin:12px 0}
 #advancedCanvas{width:min(100%,320px);height:auto;max-height:360px;object-fit:contain;border-radius:10px;touch-action:manipulation}
 .editor-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tool-btn{border:1px solid var(--line);background:#fffdfa;border-radius:12px;padding:11px 8px;color:var(--ink);font:inherit;font-size:12px}.tool-btn:active{background:var(--soft)}.tool-btn.wide{grid-column:1/-1}.editor-row{display:flex;align-items:center;gap:10px}.editor-row>*{min-width:0}.editor-row input[type=color]{width:48px;height:39px;padding:3px;border:1px solid var(--line);border-radius:10px;background:white}.tool-note{font-size:11px;color:var(--muted);margin:8px 0}
+
+.editor-section{border:1px solid var(--line);border-radius:15px;background:#fffdfa;margin:10px 0;overflow:hidden}
+.editor-section summary{list-style:none;cursor:pointer;padding:15px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+.editor-section summary::-webkit-details-marker{display:none}
+.editor-section summary:after{content:"＋";color:var(--accent);font-size:17px}
+.editor-section[open] summary:after{content:"−"}
+.editor-section>*:not(summary){margin-left:13px;margin-right:13px}
+.editor-section>.field-label:first-of-type{margin-top:12px}
+.editor-section>.tool-btn:last-child,.editor-section>.editor-tools:last-child{margin-bottom:13px}
+.compare-btn{width:100%;border:1px solid var(--line);background:#fffdfa;color:var(--ink);border-radius:12px;padding:10px;font:inherit;font-size:12px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -42,21 +52,38 @@
 <div class="panel" id="advancedEditor">
 <h2>Advanced image editor</h2><p class="sub">Fine-tune your picture before saving it as an icon.</p>
 <div class="editor-canvas-wrap"><canvas id="advancedCanvas" width="512" height="512" aria-label="Advanced image editing preview"></canvas></div>
-<p class="tool-note" id="advancedStatus" role="status">Choose an image in the icon editor above to begin. Changes here update your icon export.</p>
-<div class="editor-tools">
-<button class="tool-btn" id="rotateLeft">↶ Rotate left</button><button class="tool-btn" id="rotateRight">↷ Rotate right</button>
-<button class="tool-btn" id="undoEdit">↶ Undo</button><button class="tool-btn" id="redoEdit">↷ Redo</button>
-</div>
+<p class="tool-note" id="advancedStatus" role="status">Choose an image above. Open one section at a time to keep editing simple.</p><button class="compare-btn" id="compareImage">Show original image</button>
+<details class="editor-section" open>
+<summary>✂️ Crop and rotate</summary>
+<div class="editor-tools"><button class="tool-btn" id="rotateLeft">↶ Rotate left</button><button class="tool-btn" id="rotateRight">↷ Rotate right</button></div>
 <label class="field-label" for="cropMode">Crop framing</label><div class="editor-row"><select class="select" id="cropMode"><option value="square">Square</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select><button class="tool-btn" id="applyCrop">Apply crop</button></div>
-<label class="field-label" for="brightness">Brightness</label><input class="range" id="brightness" type="range" min="50" max="150" value="100"><label class="field-label" for="saturation">Saturation</label><input class="range" id="saturation" type="range" min="0" max="200" value="100"><button class="tool-btn wide" id="applyFilters">Apply adjustments</button>
-<label class="field-label">Background removal</label><p class="tool-note">Tap a background colour in the image, then remove similar colours. This is a simple colour-based tool, not automatic AI cut-out; results depend on the picture.</p>
+</details>
+<details class="editor-section">
+<summary>☀️ Filters and colours</summary>
+<label class="field-label" for="brightness">Brightness</label><input class="range" id="brightness" type="range" min="50" max="150" value="100">
+<label class="field-label" for="contrast">Contrast</label><input class="range" id="contrast" type="range" min="50" max="150" value="100">
+<label class="field-label" for="saturation">Colour</label><input class="range" id="saturation" type="range" min="0" max="200" value="100">
+<label class="field-label" for="warmth">Warmth</label><input class="range" id="warmth" type="range" min="0" max="100" value="0">
+<label class="field-label" for="filterPreset">Quick filter</label><select class="select" id="filterPreset"><option value="none">Original</option><option value="soft">Soft</option><option value="warm">Warm</option><option value="muted">Muted</option><option value="bright">Bright</option></select>
+<button class="tool-btn wide" id="applyFilters">Apply changes</button>
+</details>
+<details class="editor-section">
+<summary>🪄 Background</summary>
+<p class="tool-note">Select a colour in the preview to remove similar colours. This is colour-based removal, not automatic AI cut-out.</p>
 <div class="editor-row"><input type="range" class="range" id="removeTolerance" min="10" max="150" value="55" aria-label="Background colour tolerance"><span id="toleranceValue">55</span></div>
-<div class="editor-tools"><button class="tool-btn" id="sampleBackground">Select background colour</button><button class="tool-btn" id="removeBackground">Remove selected colour</button></div>
-<label class="field-label" for="newBackground">Background colour</label><div class="editor-row"><input type="color" id="newBackground" value="#f1e7df"><button class="tool-btn" id="addBackground">Place colour behind image</button></div>
-<label class="field-label" for="borderColor">Border</label><div class="editor-row"><input type="color" id="borderColor" value="#b58c7e"><button class="tool-btn" id="addBorder">Add soft border</button><button class="tool-btn" id="clearBorder">Remove border</button></div>
-<label class="field-label" for="decoText">Text decoration</label><input class="field" id="decoText" maxlength="18" placeholder="Add a short word or name"><button class="tool-btn wide" id="addText">Add text to image</button>
-<div class="editor-tools" style="margin-top:9px"><button class="tool-btn" data-sticker="✿">✿ Flower</button><button class="tool-btn" data-sticker="♡">♡ Heart</button><button class="tool-btn" data-sticker="✦">✦ Sparkle</button><button class="tool-btn" data-sticker="☁">☁ Cloud</button></div>
-<button class="secondary" id="resetAdvanced">Reset advanced edits</button>
+<div class="editor-tools"><button class="tool-btn" id="sampleBackground">Select colour</button><button class="tool-btn" id="removeBackground">Remove colour</button></div>
+<label class="field-label" for="newBackground">New background</label><div class="editor-row"><input type="color" id="newBackground" value="#f1e7df"><button class="tool-btn" id="addBackground">Add colour</button></div>
+</details>
+<details class="editor-section">
+<summary>♡ Borders and decorations</summary>
+<label class="field-label" for="borderColor">Border colour</label><div class="editor-row"><input type="color" id="borderColor" value="#b58c7e"><button class="tool-btn" id="addBorder">Add border</button><button class="tool-btn" id="clearBorder">Undo border</button></div>
+<label class="field-label" for="decoText">Text</label><input class="field" id="decoText" maxlength="18" placeholder="Add a short word or name"><button class="tool-btn wide" id="addText">Add text</button>
+<div class="editor-tools" style="margin-top:9px"><button class="tool-btn" data-sticker="✿">✿ Flower</button><button class="tool-btn" data-sticker="♡">♡ Heart</button><button class="tool-btn" data-sticker="✦">✦ Star</button><button class="tool-btn" data-sticker="☁">☁ Cloud</button></div>
+</details>
+<details class="editor-section">
+<summary>↶ Editing controls</summary>
+<div class="editor-tools"><button class="tool-btn" id="undoEdit">↶ Undo</button><button class="tool-btn" id="redoEdit">↷ Redo</button><button class="tool-btn wide" id="resetAdvanced">Reset edits</button><button class="tool-btn wide" id="useOriginal">Use original image without edits</button></div>
+</details>
 </div>
 <div class="panel"><h2>My Icons</h2><p class="sub">Your saved designs stay in this browser on this device.</p><div id="savedIcons"><div class="empty">No saved icons yet. Create your first one above!</div></div></div>
 <div class="note">This phase saves and exports icon images in your browser. Exported PNGs do not automatically replace Android app icons. Creating launcher shortcuts will be added through native Android integration.</div>
@@ -110,17 +137,23 @@ document.getElementById("rotateRight").onclick=()=>{if(!advBase){advStatus.textC
 document.getElementById("undoEdit").onclick=()=>{if(!advHistory.length)return;advFuture.push(adv.toDataURL());restoreSnapshot(advHistory.pop())};
 document.getElementById("redoEdit").onclick=()=>{if(!advFuture.length)return;advHistory.push(adv.toDataURL());restoreSnapshot(advFuture.pop())};
 document.getElementById("applyCrop").onclick=()=>{if(!advBase){advStatus.textContent="Choose an image first.";return}snapshot();const mode=document.getElementById("cropMode").value;const old=adv.toDataURL();const im=new Image();im.onload=()=>{let sw=im.width,sh=im.height;if(mode==="square"){const side=Math.min(sw,sh);sw=sh=side}else if(mode==="portrait"){sw=Math.min(sw,sh*.72)}else{sh=Math.min(sh,sw*.72)}const sx=(im.width-sw)/2,sy=(im.height-sh)/2;ctx.clearRect(0,0,512,512);ctx.drawImage(im,sx,sy,sw,sh,0,0,512,512);syncAdvancedToIcon();advStatus.textContent="Crop applied. Use undo if you want the previous framing."};im.src=old};
-document.getElementById("applyFilters").onclick=()=>{if(!advBase)return;snapshot();const b=Number(document.getElementById("brightness").value),sat=Number(document.getElementById("saturation").value),old=adv.toDataURL();const im=new Image();im.onload=()=>{ctx.clearRect(0,0,512,512);ctx.filter="brightness("+b+"%) saturate("+sat+"%)";ctx.drawImage(im,0,0,512,512);ctx.filter="none";syncAdvancedToIcon()};im.src=old};
+document.getElementById("applyFilters").onclick=()=>{if(!advBase)return;snapshot();const b=Number(document.getElementById("brightness").value),sat=Number(document.getElementById("saturation").value),co=Number(document.getElementById("contrast").value),warm=Number(document.getElementById("warmth").value),preset=document.getElementById("filterPreset").value,old=adv.toDataURL();const im=new Image();im.onload=()=>{ctx.clearRect(0,0,512,512);let extra=preset==="soft"?" sepia(8%)":preset==="warm"?" sepia(24%)":preset==="muted"?" saturate(70%)":preset==="bright"?" brightness(108%) contrast(108%)":"";ctx.filter="brightness("+b+"%) contrast("+co+"%) saturate("+sat+"%) sepia("+warm+"%)"+extra;ctx.drawImage(im,0,0,512,512);ctx.filter="none";syncAdvancedToIcon()};im.src=old};
 document.getElementById("removeTolerance").oninput=e=>document.getElementById("toleranceValue").textContent=e.target.value;
 document.getElementById("sampleBackground").onclick=()=>{waitingForSample=true;advStatus.textContent="Now tap the background area in the preview to sample its colour."};
 adv.onclick=e=>{if(!waitingForSample)return;const r=adv.getBoundingClientRect(),x=Math.max(0,Math.min(511,Math.floor((e.clientX-r.left)/r.width*512))),y=Math.max(0,Math.min(511,Math.floor((e.clientY-r.top)/r.height*512)));const d=ctx.getImageData(x,y,1,1).data;pickedColour=[d[0],d[1],d[2]];waitingForSample=false;advStatus.textContent="Background colour selected. Press Remove selected colour."};
 document.getElementById("removeBackground").onclick=()=>{if(!pickedColour){advStatus.textContent="Select a background colour in the preview first.";return}snapshot();const img=ctx.getImageData(0,0,512,512),p=img.data,t=Number(document.getElementById("removeTolerance").value);for(let i=0;i<p.length;i+=4){const dist=Math.sqrt((p[i]-pickedColour[0])**2+(p[i+1]-pickedColour[1])**2+(p[i+2]-pickedColour[2])**2);if(dist<t)p[i+3]=0}ctx.putImageData(img,0,0);syncAdvancedToIcon();advStatus.textContent="Similar colours removed. Increase tolerance for more removal, or undo if needed."};
 document.getElementById("addBackground").onclick=()=>{snapshot();const old=adv.toDataURL();const im=new Image();im.onload=()=>{ctx.clearRect(0,0,512,512);ctx.fillStyle=document.getElementById("newBackground").value;ctx.fillRect(0,0,512,512);ctx.drawImage(im,0,0,512,512);syncAdvancedToIcon()};im.src=old};
 document.getElementById("addBorder").onclick=()=>{snapshot();ctx.strokeStyle=document.getElementById("borderColor").value;ctx.lineWidth=18;ctx.strokeRect(10,10,492,492);syncAdvancedToIcon()};
-document.getElementById("clearBorder").onclick=()=>advStatus.textContent="Use Undo to remove the last border without affecting other edits.";
+document.getElementById("clearBorder").onclick=()=>{if(advHistory.length)document.getElementById("undoEdit").click();else advStatus.textContent="No border change to undo yet."};
 document.getElementById("addText").onclick=()=>{const t=document.getElementById("decoText").value.trim();if(!t)return;snapshot();ctx.font="bold 38px system-ui";ctx.textAlign="center";ctx.lineWidth=5;ctx.strokeStyle="#fffdf9";ctx.fillStyle="#66564c";ctx.strokeText(t,256,470);ctx.fillText(t,256,470);syncAdvancedToIcon()};
 document.querySelectorAll("[data-sticker]").forEach(b=>b.onclick=()=>{snapshot();ctx.font="76px Georgia";ctx.textAlign="center";ctx.fillText(b.dataset.sticker,420,90);syncAdvancedToIcon()});
 document.getElementById("resetAdvanced").onclick=()=>{if(!advBase)return;snapshot();drawBase();syncAdvancedToIcon();advStatus.textContent="Advanced edits reset to the original selected image."};
+
+
+document.getElementById("useOriginal").onclick=()=>{if(!advBase){advStatus.textContent="Choose an image first.";return}snapshot();drawBase();syncAdvancedToIcon();advStatus.textContent="Original image restored. You can save it without decorations or filters."};
+let compareShowing=false,editedForCompare="";
+document.getElementById("compareImage").onclick=()=>{if(!advBase){advStatus.textContent="Choose an image first.";return}const btn=document.getElementById("compareImage");if(!compareShowing){editedForCompare=adv.toDataURL("image/png");drawBase();compareShowing=true;btn.textContent="Show edited image"}else{restoreSnapshot(editedForCompare);compareShowing=false;btn.textContent="Show original image"}};
+document.querySelectorAll(".editor-section").forEach(section=>section.addEventListener("toggle",()=>{if(section.open)document.querySelectorAll(".editor-section").forEach(other=>{if(other!==section)other.open=false})}));
 
 renderSaved();updateName();updatePreview();
 </script>
