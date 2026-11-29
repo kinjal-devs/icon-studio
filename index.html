@@ -124,8 +124,8 @@
 <div class="editor-tools"><button class="tool-btn" id="rotateLeft">↶ Rotate left</button><button class="tool-btn" id="rotateRight">↷ Rotate right</button></div>
 <label class="field-label" for="cropMode">Crop framing</label><div class="editor-row"><select class="select" id="cropMode"><option value="square">Square</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select><button class="tool-btn" id="applyCrop">Apply crop</button></div>
 </details>
-<details class="editor-section">
-<summary>☀️ Filters and colours</summary>
+<details class="editor-section editor-tool-panel" id="adjustTools">
+<summary>☀️ Adjust image</summary>
 <p class="tool-note">Move any slider to preview the change on your icon instantly. Nothing is permanent until you save.</p>
 <label class="field-label" for="brightness">Brightness <span class="filter-value" id="brightnessValue">100%</span></label><input class="range" id="brightness" type="range" min="50" max="150" value="100">
 <label class="field-label" for="contrast">Contrast <span class="filter-value" id="contrastValue">100%</span></label><input class="range" id="contrast" type="range" min="50" max="150" value="100">
@@ -134,21 +134,21 @@
 <label class="field-label" for="filterPreset">Quick filter</label><select class="select" id="filterPreset"><option value="none">Original</option><option value="soft">Soft</option><option value="warm">Warm</option><option value="muted">Muted</option><option value="bright">Bright</option></select>
 <button class="tool-btn wide" id="resetFilters" type="button">↺ Reset filter settings</button>
 </details>
-<details class="editor-section">
+<details class="editor-section editor-tool-panel" id="backgroundTools">
 <summary>🪄 Background</summary>
 <p class="tool-note">Select a colour in the preview to remove similar colours. This is colour-based removal, not automatic AI cut-out.</p>
 <div class="editor-row"><input type="range" class="range" id="removeTolerance" min="10" max="150" value="55" aria-label="Background colour tolerance"><span id="toleranceValue">55</span></div>
 <div class="editor-tools"><button class="tool-btn" id="sampleBackground">Select colour</button><button class="tool-btn" id="removeBackground">Remove colour</button></div>
 <label class="field-label" for="newBackground">New background</label><div class="editor-row"><input type="color" id="newBackground" value="#f1e7df"><button class="tool-btn" id="addBackground">Add colour</button></div>
 </details>
-<details class="editor-section">
-<summary>♡ Borders and decorations</summary>
+<details class="editor-section editor-tool-panel" id="decorateTools">
+<summary>♡ Decorations</summary>
 <label class="field-label" for="borderColor">Border colour</label><div class="editor-row"><input type="color" id="borderColor" value="#b58c7e"><button class="tool-btn" id="addBorder">Add border</button><button class="tool-btn" id="clearBorder">Undo border</button></div>
 <label class="field-label" for="decoText">Text</label><input class="field" id="decoText" maxlength="18" placeholder="Add a short word or name"><button class="tool-btn wide" id="addText">Add text</button>
 <div class="editor-tools" style="margin-top:9px"><button class="tool-btn" data-sticker="✿">✿ Flower</button><button class="tool-btn" data-sticker="♡">♡ Heart</button><button class="tool-btn" data-sticker="✦">✦ Star</button><button class="tool-btn" data-sticker="☁">☁ Cloud</button></div>
 </details>
-<details class="editor-section">
-<summary>↶ Editing controls</summary>
+<details class="editor-section editor-tool-panel" id="historyTools">
+<summary>↶ History</summary>
 <div class="editor-tools"><button class="tool-btn" id="undoEdit">↶ Undo</button><button class="tool-btn" id="redoEdit">↷ Redo</button><button class="tool-btn wide" id="resetAdvanced">Reset edits</button><button class="tool-btn wide" id="useOriginal">Use original image without edits</button></div>
 </details>
 
