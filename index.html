@@ -354,6 +354,7 @@ function buildWidgetControls(type,loaded={}){
  widgetControls.querySelectorAll("input,textarea,select").forEach(el=>{if(el.type!=="file")el.addEventListener("input",updateWidgetPreview);});
  updateWidgetPreview();
 }
+buildWidgetControls(widgetType.value); // Render the selected widget controls on first page load.
 widgetType.addEventListener("change",()=>{widgetPhoto="";widgetPhotoPhotos=[];widgetPhotoIndex=0;widgetDrawing="";musicPlaying=false;buildWidgetControls(widgetType.value)});
 // Phase 4 controls: bind directly to each persistent control.
 // These buttons are outside the dynamic controls, so they do not need delegation.
