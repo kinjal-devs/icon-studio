@@ -63,6 +63,34 @@
 
 #advancedEditor .filter-value{float:right;min-width:48px;text-align:center;padding:3px 8px;border-radius:20px;background:#f7edf3;color:#a4778d;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}
 #advancedEditor .editor-section input[type=range]{display:block;margin:8px 0 15px}
+
+/* Unified mobile photo-editor workspace */
+#advancedEditor{padding:14px 13px 18px;background:#fffdfb;border:1px solid #e9dce5;border-radius:25px}
+#advancedEditor .studio-heading h2{font-size:23px;margin:8px 0 3px}
+#advancedEditor .studio-heading .sub{margin-bottom:12px}
+#advancedEditor .editor-setup{padding:12px;background:#faf5f7;border:1px solid #eee3e9;border-radius:17px;margin:10px 0}
+#advancedEditor .editor-setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#advancedEditor .editor-setup .field-label{margin-top:0}
+#advancedEditor .editor-setup .hint{margin:4px 0}
+#advancedEditor .upload-pill{display:flex;align-items:center;justify-content:center;min-height:43px;border:1px dashed #cda9bc;border-radius:13px;background:#fff;color:#956d83;font-size:12px;font-weight:750;margin-top:9px}
+#advancedEditor .editor-canvas-wrap{min-height:285px;margin:12px 0 10px;padding:22px 12px;background:linear-gradient(145deg,#eeeaf2,#f8edf0 55%,#e9f0ea);border:0;border-radius:20px}
+#advancedEditor .editor-canvas-wrap:before{content:"PREVIEW";top:10px;left:11px;background:#ffffffc9}
+#advancedImagePreview{width:min(100%,250px);max-height:250px;margin:10px auto 0;transition:transform .12s ease}
+#advancedEditor .editor-toolrail{display:flex;gap:7px;overflow-x:auto;padding:7px 1px 10px;margin:8px -2px 9px;scrollbar-width:none}
+#advancedEditor .editor-toolrail::-webkit-scrollbar{display:none}
+#advancedEditor .editor-tool{flex:1 0 65px;min-width:65px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid #eee2e9;border-radius:14px;background:#fff;padding:9px 5px;color:#877483;font-size:20px}
+#advancedEditor .editor-tool span{font-size:10px;font-weight:750}
+#advancedEditor .editor-tool.active{background:#f4e7ef;border-color:#d8b7c9;color:#986d85;box-shadow:0 3px 10px #98738a16}
+#advancedEditor .editor-tool-panel{border:1px solid #eadfe7;border-radius:17px;margin:0 0 10px;background:#fff;box-shadow:0 4px 14px #71566c09}
+#advancedEditor .editor-tool-panel summary{padding:13px 14px}
+#advancedEditor .editor-tool-panel:not([open]){display:none}
+#advancedEditor .editor-tool-panel[open] summary{display:none}
+#advancedEditor .editor-tool-panel>*:not(summary){margin-left:13px;margin-right:13px}
+#advancedEditor .editor-tool-panel .field-label:first-of-type{margin-top:13px}
+#advancedEditor .editor-tool-panel .editor-tools:last-child{margin-bottom:13px}
+#advancedEditor .compare-btn{margin:2px 0 8px}
+#advancedEditor .primary{margin-top:14px}
+@media(max-width:360px){#advancedEditor .editor-tool{flex-basis:60px;min-width:60px}#advancedEditor .editor-canvas-wrap{min-height:250px}}
 </style>
 </head>
 <body>
@@ -79,26 +107,20 @@
 
 <div class="panel" id="advancedEditor">
 <div class="studio-heading"><span class="studio-kicker">✦ YOUR CREATIVE SPACE</span><h2>Make your icon</h2><p class="sub">Choose an app, add a picture and make it yours — all in one editor.</p></div>
-<label class="field-label" for="appSearch">Choose an app</label>
-<input class="field" id="appSearch" placeholder="Search apps…" autocomplete="off">
-<select class="select" id="appSelect" style="margin-top:8px"><option value="Camera">Camera</option><option value="Calendar">Calendar</option><option value="Music">Music</option><option value="Messages">Messages</option><option value="Maps">Maps</option><option value="Settings">Settings</option></select>
-<p class="hint">Sample app list for this browser preview. Installed Android apps will be detected in the native app.</p>
-<label class="field-label" for="iconName">Shortcut name</label>
-<input class="field" id="iconName" maxlength="20" value="Camera" placeholder="Name your icon">
-<p class="hint"><span id="nameCount">6</span>/20 characters</p>
-<label class="field-label" for="imagePicker">Your icon picture</label>
-<input class="field" id="imagePicker" type="file" accept="image/*">
-<p class="hint">Choose a picture from your phone or computer gallery.</p>
-<div class="preview-wrap"><div class="icon-preview" id="iconPreview" style="display:none"><span class="placeholder-icon" id="previewPlaceholder">✿</span><img id="previewImage" alt="" class="hidden"></div>
-<div class="editor-canvas-wrap" style="width:100%;margin:0"><img id="advancedImagePreview" alt="Your icon editing preview" src="" class="hidden"><canvas id="advancedCanvas" width="512" height="512" aria-label="Image editing workspace"></canvas><div id="advancedEmpty" class="empty">Your selected photo will appear here. Choose an image above to begin.</div></div></div>
-<label class="field-label">Icon shape</label>
-<div class="shape-options"><button class="shape-btn active" data-shape="rounded"><span class="shape-symbol">▢</span>Rounded</button><button class="shape-btn" data-shape="circle"><span class="shape-symbol">●</span>Circle</button><button class="shape-btn" data-shape="square"><span class="shape-symbol">□</span>Square</button></div>
-<label class="field-label" for="zoom">Image zoom</label>
-<input class="range" id="zoom" type="range" min="1" max="2.5" step=".05" value="1"><p class="hint">Zoom: <span id="zoomValue">100%</span></p>
+<div class="editor-setup">
+<div class="editor-setup-grid"><div><label class="field-label" for="appSelect">App</label><select class="select" id="appSelect"><option value="Camera">Camera</option><option value="Calendar">Calendar</option><option value="Music">Music</option><option value="Messages">Messages</option><option value="Maps">Maps</option><option value="Settings">Settings</option></select></div><div><label class="field-label" for="iconName">Icon name</label><input class="field" id="iconName" maxlength="20" value="Camera" placeholder="Name"><p class="hint"><span id="nameCount">6</span>/20</p></div></div>
+<input class="field" id="appSearch" placeholder="Search sample apps…" autocomplete="off" aria-label="Search sample apps">
+<p class="hint">Sample apps in this browser preview. Installed Android apps will be detected in the native app.</p>
+<label class="upload-pill" for="imagePicker">＋ Choose photo from gallery</label><input class="field hidden" id="imagePicker" type="file" accept="image/*">
+</div>
+<div class="editor-canvas-wrap" style="width:100%;margin:0"><img id="advancedImagePreview" alt="Your icon editing preview" src="" class="hidden"><canvas id="advancedCanvas" width="512" height="512" aria-label="Image editing workspace"></canvas><div id="advancedEmpty" class="empty">Your selected photo will appear here. Choose an image above to begin.</div></div>
+<div class="editor-toolrail" role="tablist" aria-label="Editing tools"><button class="editor-tool active" data-tool="cropTools">⌗<span>Crop</span></button><button class="editor-tool" data-tool="adjustTools">☼<span>Adjust</span></button><button class="editor-tool" data-tool="backgroundTools">▧<span>Background</span></button><button class="editor-tool" data-tool="decorateTools">✦<span>Decorate</span></button><button class="editor-tool" data-tool="historyTools">↶<span>History</span></button></div>
 <p class="tool-note" id="advancedStatus" role="status">Choose an image above. Open one section at a time to keep editing simple.</p>
 <button class="compare-btn" id="compareImage">Show original image</button>
-<details class="editor-section" open>
-<summary>✂️ Crop and rotate</summary>
+<details class="editor-section editor-tool-panel" id="cropTools" open>
+<summary>✂️ Crop, rotate and shape</summary>
+<label class="field-label">Icon shape</label><div class="shape-options"><button class="shape-btn active" data-shape="rounded"><span class="shape-symbol">▢</span>Rounded</button><button class="shape-btn" data-shape="circle"><span class="shape-symbol">●</span>Circle</button><button class="shape-btn" data-shape="square"><span class="shape-symbol">□</span>Square</button></div>
+<label class="field-label" for="zoom">Zoom <span class="filter-value" id="zoomValue">100%</span></label><input class="range" id="zoom" type="range" min="1" max="2.5" step=".05" value="1">
 <div class="editor-tools"><button class="tool-btn" id="rotateLeft">↶ Rotate left</button><button class="tool-btn" id="rotateRight">↷ Rotate right</button></div>
 <label class="field-label" for="cropMode">Crop framing</label><div class="editor-row"><select class="select" id="cropMode"><option value="square">Square</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select><button class="tool-btn" id="applyCrop">Apply crop</button></div>
 </details>
@@ -217,6 +239,7 @@ document.getElementById("useOriginal").onclick=()=>{if(!advBase){advStatus.textC
 let compareShowing=false,editedForCompare="";
 document.getElementById("compareImage").onclick=()=>{if(!advBase){advStatus.textContent="Choose an image first.";return}const btn=document.getElementById("compareImage");if(!compareShowing){editedForCompare=adv.toDataURL("image/png");drawBase();compareShowing=true;btn.textContent="Show edited image"}else{restoreSnapshot(editedForCompare);compareShowing=false;btn.textContent="Show original image"}};
 document.querySelectorAll(".editor-section").forEach(section=>section.addEventListener("toggle",()=>{if(section.open)document.querySelectorAll(".editor-section").forEach(other=>{if(other!==section)other.open=false})}));
+document.querySelectorAll(".editor-tool").forEach(btn=>btn.addEventListener("click",()=>{const target=document.getElementById(btn.dataset.tool);document.querySelectorAll(".editor-tool").forEach(x=>x.classList.toggle("active",x===btn));document.querySelectorAll(".editor-tool-panel").forEach(x=>{x.open=x===target});target.scrollIntoView({behavior:"smooth",block:"nearest"})}));
 
 renderSaved();updateName();updatePreview();
 </script>
