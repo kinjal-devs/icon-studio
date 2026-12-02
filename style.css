@@ -147,3 +147,8 @@ body,.app{background:var(--bg);color:var(--ink)}.topbar{background:color-mix(in 
 .hybrid-colour-chip span{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:8px;white-space:nowrap;color:var(--muted);margin-top:4px}
 .hybrid-status{font-size:10px;line-height:1.5;color:var(--muted);margin:18px 0 2px;min-height:15px}
 @media(max-width:360px){.hybrid-spectrum{gap:8px}.hybrid-wallpaper-palette{align-items:flex-start;flex-direction:column}.hybrid-wallpaper-palette button{min-height:38px}}
+
+/* Reversible master-control feedback */
+.feature-disabled{opacity:.48;filter:saturate(.55)}
+.feature-off-notice{padding:13px 14px;margin:0 0 14px;border:1px dashed var(--line);border-radius:14px;background:var(--soft);color:var(--ink);font-size:12px;line-height:1.5}
+.icon-studio-master-off .theme-preview,.icon-studio-master-off .widget-preview,.icon-studio-master-off .notification-preview{filter:grayscale(.25)}
