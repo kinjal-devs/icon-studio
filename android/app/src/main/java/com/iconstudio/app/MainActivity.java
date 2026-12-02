@@ -1,0 +1,163 @@
+package com.iconstudio.app;
+
+import android.app.Activity;
+import android.app.WallpaperManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.Icon;
+import android.os.Build;
+import android.os.Bundle;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.Notification;
+import android.graphics.Color;
+import android.util.Base64;
+import android.widget.Toast;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.Collections;
+
+public class MainActivity extends Activity {
+    private WebView webView;
+    private SharedPreferences prefs;
+    private static final String PREFS = "icon_studio_native";
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        webView = new WebView(this);
+        setContentView(webView);
+        webView.getSettings().setJavaScriptEnabled(true);
+        webView.getSettings().setDomStorageEnabled(true);
+        webView.getSettings().setAllowFileAccess(true);
+        webView.getSettings().setAllowContentAccess(false);
+        webView.setWebViewClient(new WebViewClient());
+        webView.setWebChromeClient(new WebChromeClient());
+        webView.addJavascriptInterface(new StudioBridge(this), "IconStudioNative");
+        webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    private class StudioBridge {
+        private final Context context;
+        StudioBridge(Context context) { this.context = context; }
+
+        @JavascriptInterface public boolean isAvailable() { return true; }
+
+        @JavascriptInterface public void setMasterEnabled(boolean enabled) {
+            prefs.edit().putBoolean("master", enabled).apply();
+        }
+
+        @JavascriptInterface public void setFeatureEnabled(String feature, boolean enabled) {
+            if (!"icons".equals(feature) && !"wallpapers".equals(feature) &&
+                !"widgets".equals(feature) && !"notifications".equals(feature)) return;
+            prefs.edit().putBoolean(feature, enabled).apply();
+        }
+
+        @JavascriptInterface public boolean isFeatureEnabled(String feature) {
+            return prefs.getBoolean("master", true) && prefs.getBoolean(feature, true);
+        }
+
+        @JavascriptInterface public String applyWallpaper(String dataUrl) {
+            try {
+                if (!prefs.getBoolean("master", true) || !prefs.getBoolean("wallpapers", true))
+                    return "Feature is switched off";
+                String encoded = dataUrl.substring(dataUrl.indexOf(',') + 1);
+                byte[] bytes = Base64.decode(encoded, Base64.DEFAULT);
+                if (bytes.length > 12 * 1024 * 1024) return "Image is too large (12 MB limit)";
+                Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                if (bitmap == null) return "Could not read that image";
+                backupWallpaper();
+                WallpaperManager.getInstance(context).setBitmap(bitmap);
+                bitmap.recycle();
+                return "Wallpaper applied. Your previous wallpaper was backed up.";
+            } catch (Exception e) { return "Could not apply wallpaper: " + e.getMessage(); }
+        }
+
+        private void backupWallpaper() {
+            try {
+                WallpaperManager manager = WallpaperManager.getInstance(context);
+                if (Build.VERSION.SDK_INT >= 24) {
+                    try (InputStream in = manager.getWallpaperFile(WallpaperManager.FLAG_SYSTEM)) {
+                        if (in != null) {
+                            File target = new File(context.getFilesDir(), "previous-wallpaper");
+                            try (OutputStream out = new FileOutputStream(target)) {
+                                byte[] buffer = new byte[8192]; int n;
+                                while ((n = in.read(buffer)) > 0) out.write(buffer, 0, n);
+                            }
+                            prefs.edit().putBoolean("wallpaperBackup", true).apply();
+                        }
+                    }
+                }
+            } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface public String restoreWallpaper() {
+            try {
+                if (!prefs.getBoolean("wallpaperBackup", false)) return "No wallpaper backup is available";
+                File file = new File(context.getFilesDir(), "previous-wallpaper");
+                Bitmap bitmap = BitmapFactory.decodeFile(file.getAbsolutePath());
+                if (bitmap == null) return "Could not read the wallpaper backup";
+                WallpaperManager.getInstance(context).setBitmap(bitmap);
+                bitmap.recycle();
+                return "Previous wallpaper restored";
+            } catch (Exception e) { return "Could not restore wallpaper: " + e.getMessage(); }
+        }
+
+        @JavascriptInterface public String createThemedShortcut(String label, String packageName, String iconDataUrl) {
+            try {
+                if (!prefs.getBoolean("master", true) || !prefs.getBoolean("icons", true))
+                    return "Icon feature is switched off";
+                if (Build.VERSION.SDK_INT < 26) return "Pinned shortcuts require Android 8 or newer";
+                ShortcutManager manager = context.getSystemService(ShortcutManager.class);
+                if (manager == null || !manager.isRequestPinShortcutSupported())
+                    return "Your launcher does not support pinned shortcuts";
+                Intent launch = context.getPackageManager().getLaunchIntentForPackage(packageName);
+                if (launch == null) return "That app could not be found";
+                String encoded = iconDataUrl.substring(iconDataUrl.indexOf(',') + 1);
+                Bitmap bitmap = BitmapFactory.decodeByteArray(Base64.decode(encoded, Base64.DEFAULT), 0,
+                    Base64.decode(encoded, Base64.DEFAULT).length);
+                if (bitmap == null) return "Could not read the icon image";
+                String id = "studio-" + packageName.replace('.', '-') + "-" + System.currentTimeMillis();
+                ShortcutInfo shortcut = new ShortcutInfo.Builder(context, id)
+                    .setShortLabel(label).setIntent(launch).setIcon(Icon.createWithBitmap(bitmap)).build();
+                manager.requestPinShortcut(shortcut, null);
+                bitmap.recycle();
+                return "Shortcut request sent. Confirm the pin request on your launcher.";
+            } catch (Exception e) { return "Could not create shortcut: " + e.getMessage(); }
+        }
+
+        @JavascriptInterface public void showStudioNotification(String title, String message) {
+            try {
+                if (!prefs.getBoolean("master", true) || !prefs.getBoolean("notifications", true)) return;
+                NotificationManager manager = (NotificationManager) context.getSystemService(NOTIFICATION_SERVICE);
+                String channel = "icon_studio_updates";
+                if (Build.VERSION.SDK_INT >= 26) {
+                    manager.createNotificationChannel(new NotificationChannel(channel, "Icon Studio", NotificationManager.IMPORTANCE_DEFAULT));
+                }
+                Notification.Builder builder = Build.VERSION.SDK_INT >= 26
+                    ? new Notification.Builder(context, channel) : new Notification.Builder(context);
+                builder.setSmallIcon(android.R.drawable.ic_menu_gallery)
+                    .setContentTitle(title).setContentText(message).setAutoCancel(true);
+                manager.notify((int) System.currentTimeMillis(), builder.build());
+            } catch (Exception ignored) { }
+        }
+    }
+
+    @Override public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) webView.goBack();
+        else super.onBackPressed();
+    }
+}
