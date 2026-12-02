@@ -66,6 +66,29 @@
     restore.addEventListener("click", () => { status.textContent=native.restoreWallpaper(); });
   }
 
+  const notificationPanel = document.querySelector("#notifications .panel");
+  if (notificationPanel) {
+    const testButton = document.createElement("button");
+    testButton.className = "secondary";
+    testButton.type = "button";
+    testButton.textContent = "Send Icon Studio test notification";
+    const testStatus = document.createElement("p");
+    testStatus.className = "hint";
+    testStatus.setAttribute("role", "status");
+    testButton.addEventListener("click", () => {
+      if (!native.isFeatureEnabled("notifications")) {
+        testStatus.textContent = "Turn on Master Control and Notifications first.";
+        return;
+      }
+      native.showStudioNotification(
+        document.getElementById("notificationTitle")?.value || "Icon Studio",
+        document.getElementById("notificationBody")?.value || "Your theme is ready."
+      );
+      testStatus.textContent = "If Android asks for notification permission, allow it and tap again to send the test.";
+    });
+    notificationPanel.append(testButton, testStatus);
+  }
+
   const iconPanel = document.querySelector("#icons .panel");
   if (iconPanel) {
     const packageField = document.createElement("input");
