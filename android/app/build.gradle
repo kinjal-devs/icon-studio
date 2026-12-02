@@ -1,0 +1,26 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.iconstudio.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.iconstudio.app'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    sourceSets {
+        main.assets.srcDirs += "$buildDir/generated/web-assets"
+    }
+}
+
+tasks.register('copyWebApp', Sync) {
+    from(rootProject.projectDir.parentFile) {
+        exclude 'android/**', '.git/**', '.github/**', '.gitignore', 'README*'
+    }
+    into("$buildDir/generated/web-assets")
+}
+tasks.named('preBuild').configure { dependsOn('copyWebApp') }
