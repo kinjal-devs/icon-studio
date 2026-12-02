@@ -57,11 +57,20 @@ public class MainActivity extends Activity {
                 WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileChooserCallback != null) fileChooserCallback.onReceiveValue(null);
                 fileChooserCallback = callback;
-                Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                // ACTION_GET_CONTENT hands image selection to the device's
+                // installed Gallery/Photos app, which can browse the full library
+                // and its albums rather than the narrow document-recents view.
+                Intent picker = new Intent(Intent.ACTION_GET_CONTENT);
                 picker.addCategory(Intent.CATEGORY_OPENABLE);
                 picker.setType("image/*");
                 picker.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 try {
+                    if (picker.resolveActivity(getPackageManager()) == null) {
+                        picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        picker.addCategory(Intent.CATEGORY_OPENABLE);
+                        picker.setType("image/*");
+                        picker.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    }
                     startActivityForResult(picker, FILE_PICKER_REQUEST);
                     return true;
                 } catch (Exception error) {
