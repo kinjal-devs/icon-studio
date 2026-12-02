@@ -135,7 +135,8 @@ public class MainActivity extends Activity {
                 if (bitmap == null) return "Could not read the icon image";
                 String id = "studio-" + packageName.replace('.', '-') + "-" + System.currentTimeMillis();
                 ShortcutInfo shortcut = new ShortcutInfo.Builder(context, id)
-                    .setShortLabel(label).setIntent(launch).setIcon(Icon.createWithBitmap(bitmap)).build();
+                    .setShortLabel(label == null || label.trim().isEmpty() ? "Shortcut" : (label.trim().length() > 10 ? label.trim().substring(0, 10) : label.trim()))
+                    .setIntent(launch).setIcon(Icon.createWithBitmap(bitmap)).build();
                 manager.requestPinShortcut(shortcut, null);
                 bitmap.recycle();
                 return "Shortcut request sent. Confirm the pin request on your launcher.";
@@ -158,7 +159,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void showStudioNotification(String title, String message) {
             try {
                 if (!prefs.getBoolean("master", true) || !prefs.getBoolean("notifications", true)) return;
-                NotificationManager manager = (NotificationManager) context.getSystemService(NOTIFICATION_SERVICE);
+                NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
                 String channel = "icon_studio_updates";
                 if (Build.VERSION.SDK_INT >= 26) {
                     manager.createNotificationChannel(new NotificationChannel(channel, "Icon Studio", NotificationManager.IMPORTANCE_DEFAULT));
