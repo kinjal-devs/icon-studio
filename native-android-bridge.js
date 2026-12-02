@@ -61,6 +61,9 @@
     }
     apply.addEventListener("click", () => {
       if (!native.isFeatureEnabled("wallpapers")) { status.textContent="Turn on Master Control and Wallpapers first."; return; }
+      // Save the current live selection first so the native action applies
+      // the photo the user just imported, not an older saved wallpaper.
+      document.getElementById("saveWallpaper")?.click();
       status.textContent=native.applyWallpaper(makeWallpaperData());
     });
     restore.addEventListener("click", () => { status.textContent=native.restoreWallpaper(); });
