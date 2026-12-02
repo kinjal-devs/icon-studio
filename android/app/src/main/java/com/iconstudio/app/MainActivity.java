@@ -26,6 +26,8 @@ import android.widget.Toast;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import android.os.ParcelFileDescriptor;
+import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Collections;
@@ -90,15 +92,16 @@ public class MainActivity extends Activity {
             try {
                 WallpaperManager manager = WallpaperManager.getInstance(context);
                 if (Build.VERSION.SDK_INT >= 24) {
-                    try (InputStream in = manager.getWallpaperFile(WallpaperManager.FLAG_SYSTEM)) {
-                        if (in != null) {
+                    ParcelFileDescriptor descriptor = manager.getWallpaperFile(WallpaperManager.FLAG_SYSTEM);
+                    if (descriptor != null) {
+                        try (InputStream in = new FileInputStream(descriptor.getFileDescriptor())) {
                             File target = new File(context.getFilesDir(), "previous-wallpaper");
                             try (OutputStream out = new FileOutputStream(target)) {
                                 byte[] buffer = new byte[8192]; int n;
                                 while ((n = in.read(buffer)) > 0) out.write(buffer, 0, n);
                             }
                             prefs.edit().putBoolean("wallpaperBackup", true).apply();
-                        }
+                        } finally { descriptor.close(); }
                     }
                 }
             } catch (Exception ignored) { }
