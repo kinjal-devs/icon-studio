@@ -5,6 +5,7 @@ import android.app.WallpaperManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.content.SharedPreferences;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
@@ -17,6 +18,8 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient.FileChooserParams;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Notification;
@@ -34,6 +37,8 @@ import java.util.Collections;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private ValueCallback<Uri[]> fileChooserCallback;
+    private static final int FILE_PICKER_REQUEST = 74;
     private SharedPreferences prefs;
     private static final String PREFS = "icon_studio_native";
 
@@ -45,9 +50,28 @@ public class MainActivity extends Activity {
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
         webView.getSettings().setAllowFileAccess(true);
-        webView.getSettings().setAllowContentAccess(false);
+        webView.getSettings().setAllowContentAccess(true);
         webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(
+                WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (fileChooserCallback != null) fileChooserCallback.onReceiveValue(null);
+                fileChooserCallback = callback;
+                Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                picker.addCategory(Intent.CATEGORY_OPENABLE);
+                picker.setType("image/*");
+                picker.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                try {
+                    startActivityForResult(picker, FILE_PICKER_REQUEST);
+                    return true;
+                } catch (Exception error) {
+                    fileChooserCallback = null;
+                    callback.onReceiveValue(null);
+                    Toast.makeText(MainActivity.this, "Could not open the photo picker", Toast.LENGTH_SHORT).show();
+                    return false;
+                }
+            }
+        });
         webView.addJavascriptInterface(new StudioBridge(this), "IconStudioNative");
         webView.loadUrl("file:///android_asset/index.html");
     }
@@ -178,6 +202,26 @@ public class MainActivity extends Activity {
                 manager.notify((int) System.currentTimeMillis(), builder.build());
             } catch (Exception ignored) { }
         }
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == FILE_PICKER_REQUEST) {
+            if (fileChooserCallback != null) {
+                Uri[] results = resultCode == RESULT_OK && data != null && data.getData() != null
+                    ? new Uri[]{data.getData()} : null;
+                fileChooserCallback.onReceiveValue(results);
+                fileChooserCallback = null;
+            }
+        }
+    }
+
+    @Override protected void onDestroy() {
+        if (fileChooserCallback != null) {
+            fileChooserCallback.onReceiveValue(null);
+            fileChooserCallback = null;
+        }
+        super.onDestroy();
     }
 
     @Override public void onBackPressed() {
