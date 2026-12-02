@@ -159,6 +159,13 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void showStudioNotification(String title, String message) {
             try {
                 if (!prefs.getBoolean("master", true) || !prefs.getBoolean("notifications", true)) return;
+                if (Build.VERSION.SDK_INT >= 33 &&
+                    context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    ((Activity) context).runOnUiThread(() ->
+                        ((Activity) context).requestPermissions(
+                            new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 73));
+                    return;
+                }
                 NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
                 String channel = "icon_studio_updates";
                 if (Build.VERSION.SDK_INT >= 26) {
