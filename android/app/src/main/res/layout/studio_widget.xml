@@ -1,0 +1,11 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="16dp"
+    android:background="#FFFDF9">
+    <TextView android:id="@+id/widget_title" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="A little space to make it yours"
+        android:textColor="#4D443D" android:textSize="16sp" android:textStyle="bold" />
+    <TextView android:id="@+id/widget_subtitle" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="Designed with Icon Studio"
+        android:textColor="#92857A" android:textSize="12sp" android:layout_marginTop="6dp" />
+</LinearLayout>
