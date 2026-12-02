@@ -139,6 +139,19 @@ public class MainActivity extends Activity {
             } catch (Exception e) { return "Could not create shortcut: " + e.getMessage(); }
         }
 
+        @JavascriptInterface public String requestStudioWidget() {
+            try {
+                if (!prefs.getBoolean("master", true) || !prefs.getBoolean("widgets", true))
+                    return "Widget feature is switched off";
+                if (Build.VERSION.SDK_INT < 26) return "Pinned widgets require Android 8 or newer";
+                android.appwidget.AppWidgetManager manager = android.appwidget.AppWidgetManager.getInstance(context);
+                ComponentName provider = new ComponentName(context, StudioWidgetProvider.class);
+                if (!manager.isRequestPinAppWidgetSupported()) return "Your launcher does not support pinned widgets";
+                manager.requestPinAppWidget(provider, null, null);
+                return "Widget request sent. Confirm it on your home screen.";
+            } catch (Exception e) { return "Could not add widget: " + e.getMessage(); }
+        }
+
         @JavascriptInterface public void showStudioNotification(String title, String message) {
             try {
                 if (!prefs.getBoolean("master", true) || !prefs.getBoolean("notifications", true)) return;
