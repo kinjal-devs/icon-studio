@@ -82,7 +82,8 @@
       }
       native.showStudioNotification(
         document.getElementById("notificationTitle")?.value || "Icon Studio",
-        document.getElementById("notificationBody")?.value || "Your theme is ready."
+        document.getElementById("notificationBody")?.value || "Your theme is ready.",
+        document.getElementById("notificationColour")?.value || "#b58c7e"
       );
       testStatus.textContent = "If Android asks for notification permission, allow it and tap again to send the test.";
     });
@@ -91,10 +92,32 @@
 
   const iconPanel = document.querySelector("#icons .panel");
   if (iconPanel) {
-    const packageField = document.createElement("input");
-    packageField.className = "field";
-    packageField.placeholder = "Android package name (e.g. com.example.app)";
-    packageField.setAttribute("aria-label","Android app package name");
+    const packageField = document.createElement("select");
+    packageField.className = "select";
+    packageField.setAttribute("aria-label","Choose an installed Android app");
+    const firstOption = document.createElement("option");
+    firstOption.value = "";
+    firstOption.textContent = "Choose an installed app";
+    packageField.append(firstOption);
+    try {
+      const installed = JSON.parse(native.getLaunchableApps() || "[]");
+      installed.sort((a,b) => a.label.localeCompare(b.label));
+      installed.forEach(app => {
+        const option = document.createElement("option");
+        option.value = app.packageName;
+        option.textContent = app.label;
+        option.dataset.label = app.label;
+        packageField.append(option);
+      });
+    } catch (_) {}
+    const personalApp = document.getElementById("personalIconApp");
+    const syncAppChoice = () => {
+      const wanted = personalApp?.value?.toLowerCase();
+      const match = Array.from(packageField.options).find(o => o.dataset.label?.toLowerCase() === wanted);
+      if (match) packageField.value = match.value;
+    };
+    personalApp?.addEventListener("change", syncAppChoice);
+    syncAppChoice();
     const shortcutButton = document.createElement("button");
     shortcutButton.className = "secondary";
     shortcutButton.type = "button";
@@ -107,10 +130,11 @@
       const image = document.getElementById("advancedCanvas");
       let data = window.IconStudioSelectedIcon || "";
       try { if (!data) data = image && image.toDataURL("image/png"); } catch (_) {}
-      if (!data || data === "data:,") { shortcutStatus.textContent="Choose and save an icon image in the editor first."; return; }
+      if (!data || data === "data:,") { shortcutStatus.textContent="Choose an icon image first."; return; }
+      if (!packageField.value) { shortcutStatus.textContent="Choose the installed app you want this icon to open."; return; }
       shortcutStatus.textContent=native.createThemedShortcut(
         document.getElementById("iconName")?.value || "Custom app",
-        packageField.value.trim(), data
+        packageField.value, data
       );
     });
     iconPanel.append(packageField, shortcutButton, shortcutStatus);
