@@ -125,6 +125,7 @@
       const art=document.createElement("div");art.className="auto-icon-art";
       const img=document.createElement("img");img.src=item.image;img.alt=item.name+" icon";art.append(img);
       const label=document.createElement("strong");label.textContent=item.name;
+      card.addEventListener("click",()=>{window.IconStudioSelectedIcon=item.image;host.querySelectorAll(".auto-icon-item").forEach(node=>node.classList.toggle("selected",node===card));const msg=$("autoIconStatus");if(msg)msg.textContent=item.name+" icon selected. You can save it or create a launcher shortcut in the installed Android app."});
       const exportButton=document.createElement("button");exportButton.type="button";exportButton.textContent="Save PNG";
       exportButton.addEventListener("click",()=>{const a=document.createElement("a");a.href=item.image;a.download="icon-studio-"+item.name.toLowerCase()+".png";a.click()});
       card.append(art,label,exportButton);host.append(card);
@@ -159,7 +160,7 @@
   function restoreSaved(){
     const saved=safeRead("iconStudioWallpaper",null),palette=safeRead("iconStudioWallpaperPalette",null);
     if(saved&&saved.photo){currentPhoto=saved.photo;currentName=saved.filename||"Saved wallpaper";if(wallpaperPreview)wallpaperPreview.style.backgroundImage='url("'+currentPhoto+'")';}
-    if(Array.isArray(palette)&&palette.length){applyPalette(palette);if(status)status.textContent="Your saved wallpaper palette is ready.";}
+    if(Array.isArray(palette)&&palette.length){applyPalette(palette);if(status)status.textContent="Your saved wallpaper palette is ready.";}else if(saved&&saved.photo){extractPalette(saved.photo).then(applyPalette).then(()=>{if(status)status.textContent="Your saved wallpaper palette is ready."}).catch(()=>{});}
   }
   restoreSaved();
 
