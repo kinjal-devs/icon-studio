@@ -135,6 +135,20 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public boolean isAvailable() { return true; }
 
+        @JavascriptInterface public String getControlState() {
+            try {
+                JSONObject state = new JSONObject();
+                state.put("master", prefs.getBoolean("master", true));
+                state.put("icons", prefs.getBoolean("icons", true));
+                state.put("widgets", prefs.getBoolean("widgets", true));
+                state.put("notifications", prefs.getBoolean("notifications", true));
+                state.put("wallpapers", prefs.getBoolean("wallpapers", true));
+                return state.toString();
+            } catch (Exception e) {
+                return "{}";
+            }
+        }
+
         @JavascriptInterface public void setMasterEnabled(boolean enabled) {
             prefs.edit().putBoolean("master", enabled).apply();
             if (!enabled) restoreWallpaper();
@@ -289,6 +303,8 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public String saveLauncherIcon(String packageName, String iconDataUrl) {
             try {
+                if (!prefs.getBoolean("master", true) || !prefs.getBoolean("icons", true))
+                    return "Turn on Master Control and App Icons first.";
                 if (packageName == null || packageName.trim().isEmpty()) return "Choose an installed app first";
                 if (iconDataUrl == null || !iconDataUrl.startsWith("data:image/")) return "Choose an icon image first";
                 String encoded = iconDataUrl.substring(iconDataUrl.indexOf(',') + 1);
