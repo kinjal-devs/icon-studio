@@ -137,12 +137,14 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void setMasterEnabled(boolean enabled) {
             prefs.edit().putBoolean("master", enabled).apply();
+            if (!enabled) restoreWallpaper();
         }
 
         @JavascriptInterface public void setFeatureEnabled(String feature, boolean enabled) {
             if (!"icons".equals(feature) && !"wallpapers".equals(feature) &&
                 !"widgets".equals(feature) && !"notifications".equals(feature)) return;
             prefs.edit().putBoolean(feature, enabled).apply();
+            if ("wallpapers".equals(feature) && !enabled) restoreWallpaper();
         }
 
         @JavascriptInterface public boolean isFeatureEnabled(String feature) {
@@ -166,6 +168,9 @@ public class MainActivity extends Activity {
         }
 
         private void backupWallpaper() {
+            // Keep the user's original wallpaper until the customisation is reverted.
+            // Never replace it with another Icon Studio wallpaper.
+            if (prefs.getBoolean("wallpaperBackup", false)) return;
             try {
                 WallpaperManager manager = WallpaperManager.getInstance(context);
                 if (Build.VERSION.SDK_INT >= 24) {
@@ -192,7 +197,11 @@ public class MainActivity extends Activity {
                 if (bitmap == null) return "Could not read the wallpaper backup";
                 WallpaperManager.getInstance(context).setBitmap(bitmap);
                 bitmap.recycle();
-                return "Previous wallpaper restored";
+                prefs.edit().putBoolean("wallpaperBackup", false).apply();
+                // The original wallpaper is now back. A future customisation can
+                // create a fresh backup of whatever wallpaper the user has then.
+                if (file.exists()) file.delete();
+                return "Your original phone wallpaper has been restored";
             } catch (Exception e) { return "Could not restore wallpaper: " + e.getMessage(); }
         }
 
