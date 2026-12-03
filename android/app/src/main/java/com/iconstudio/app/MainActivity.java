@@ -31,6 +31,9 @@ import android.app.Notification;
 import android.graphics.Color;
 import android.util.Base64;
 import android.widget.Toast;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -50,7 +53,24 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        // Keep Android system bars outside the web content on edge-to-edge devices.
+        getWindow().setStatusBarColor(Color.parseColor("#111016"));
+        getWindow().setNavigationBarColor(Color.parseColor("#111016"));
+        if (Build.VERSION.SDK_INT >= 21) {
+            getWindow().getDecorView().setSystemUiVisibility(0);
+        }
         webView = new WebView(this);
+        webView.setOnApplyWindowInsetsListener((view, insets) -> {
+            int topInset = 0;
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.statusBars() | WindowInsets.Type.displayCutout());
+                topInset = bars.top;
+            } else {
+                topInset = insets.getSystemWindowInsetTop();
+            }
+            view.setPadding(0, topInset, 0, 0);
+            return insets;
+        });
         setContentView(webView);
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
@@ -93,6 +113,25 @@ public class MainActivity extends Activity {
     private class StudioBridge {
         private final Context context;
         StudioBridge(Context context) { this.context = context; }
+
+        @JavascriptInterface public String openHomeSettings() {
+            try {
+                Intent intent = new Intent(android.provider.Settings.ACTION_HOME_SETTINGS);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(intent);
+                return "Choose Icon Studio as your Home app in Android settings.";
+            } catch (Exception e) {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_MAIN);
+                    intent.addCategory(Intent.CATEGORY_HOME);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    context.startActivity(intent);
+                    return "Choose Icon Studio from the Home app chooser.";
+                } catch (Exception ignored) {
+                    return "Open Android Settings, search for Default apps, then choose Home app.";
+                }
+            }
+        }
 
         @JavascriptInterface public boolean isAvailable() { return true; }
 
