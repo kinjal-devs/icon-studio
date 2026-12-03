@@ -1,0 +1,36 @@
+/* Theme Studio — dark plum layout, scoped to this section only. */
+#themes{color:#f1eaf4}
+#themes .page-title{color:#f5edf7}
+#themes .page-sub{color:#aaa0b3}
+#themes .panel{background:#1b1822;border:1px solid #393342;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+#themes .panel h2{color:#f2eaf5}
+#themes .panel>.sub{color:#aaa0b3}
+#themes .theme-grid{gap:11px}
+#themes .theme-preset{min-height:112px;padding:13px;background:linear-gradient(145deg,#25212e,#1e1b26);border:1px solid #40384a;color:#f3edf6;gap:7px;transition:border-color .18s,transform .18s,background .18s}
+#themes .theme-preset:active{transform:scale(.985)}
+#themes .theme-preset.active{background:linear-gradient(145deg,#302638,#25202f);border-color:#b994c7;outline:2px solid #9b78aa;outline-offset:1px}
+#themes .theme-preset strong{font-size:13px;color:#f5edf7}
+#themes .theme-preset small{font-size:10px;color:#b5aaba}
+#themes .theme-dots{gap:8px;margin:2px 0 5px}
+#themes .theme-dots i{width:25px;height:25px;border:2px solid rgba(255,255,255,.24);box-shadow:0 2px 8px rgba(0,0,0,.28)}
+#themes .theme-preview{background:#211d29;border:1px solid #403849;color:#f3edf6}
+#themes .theme-preview-head strong,#themes .theme-preview-row{color:#f2eaf5}
+#themes .theme-preview-head small,#themes .theme-preview-notice small{color:#b6aabd}
+#themes .theme-preview-icon{background:#382d42;color:#e2c5eb}
+#themes .theme-preview-chip{box-shadow:0 3px 12px rgba(0,0,0,.24)}
+#themes .theme-preview-widget{background:#342a3c;color:#f4eaf7}
+#themes .theme-preview-notice{background:#302638;border-left-color:#c29bd0}
+#themes .theme-preview-notice strong{color:#f4edf7}
+#themes .theme-color-grid{gap:12px}
+#themes .theme-color-grid label{color:#c5b9cb;font-size:11px}
+#themes .theme-color-grid input{height:48px;background:#292432;border:1px solid #484052;border-radius:13px;padding:5px;cursor:pointer}
+#themes .primary{background:#c49bd0;color:#211827;font-weight:800}
+#themes .secondary{background:#28232f;border-color:#494052;color:#e8ddec}
+#themes .hint{color:#a99eb0}
+#themes .note{background:#211d29;border:1px solid #393342;color:#aaa0b3}
+#themes .theme-wallpaper-palette{background:#24202c;border:1px solid #403849;border-radius:16px;padding:13px;margin-bottom:15px}
+#themes .theme-wallpaper-palette strong{display:block;color:#f2eaf5;font-size:12px;margin-bottom:10px}
+#themes .wallpaper-palette-swatches{display:flex;flex-wrap:wrap;gap:9px;min-height:34px;align-items:center}
+#themes .wallpaper-palette-chip{width:34px;height:34px;border:2px solid rgba(255,255,255,.48);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.28)}
+#themes .palette-empty{font-size:11px;color:#aaa0b3}
+@media(max-width:360px){#themes .theme-preset{min-height:105px;padding:10px}#themes .theme-dots i{width:22px;height:22px}}
