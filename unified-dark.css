@@ -1,0 +1,87 @@
+/* Unified dark visual system for every Icon Studio page.
+   Functional previews and user-selected image/colour content remain untouched. */
+:root{
+  --bg:#111016;--panel:#1b1822;--ink:#f2edf5;--muted:#aaa0b3;--line:#393342;
+  --accent:#c49bd0;--soft:#292331;--shadow:0 12px 30px rgba(0,0,0,.24);
+}
+html,body,.app,.content{background:#111016!important;color:#f2edf5!important}
+.topbar{background:rgba(17,16,22,.94)!important;border-color:#302b39!important}
+.brand,.page-title,h1,h2,h3,.panel h2,.section-label{color:#f2edf5}
+.page-sub,.sub,.hint,.tool-note,.palette-description,.auto-icon-heading p,.auto-icon-status,
+.feature small,.feature-copy small,.saved-info small,.empty,.footer{color:#aaa0b3!important}
+
+/* Shared cards and containers */
+.panel,.note,.saved-card,.editor-section,.editor-tool-panel,.theme-preview,
+.theme-preset,.wallpaper-palette-card,.theme-wallpaper-palette,
+.widget-upload-card,.personal-image-panel,.personal-widget-saved-card,
+#collections .panel,#settings .panel{
+  background:#1d1a25!important;color:#f2edf5!important;
+  border:1px solid #393342!important;box-shadow:0 8px 24px rgba(0,0,0,.18);
+}
+.panel{border-radius:21px}
+.note,.feature-off-notice{background:#25212e!important;color:#bcb1c5!important;border-color:#403849!important}
+.panel p,.panel label,.panel strong,.panel summary,.saved-info strong{color:inherit}
+.panel .sub,.panel .hint{color:#aaa0b3!important}
+
+/* Inputs, upload actions and secondary controls */
+.field,.select,textarea,.hybrid-hex-row input,
+.theme-color-grid input,.editor-row input[type=color]{
+  background:#282431!important;color:#f2edf5!important;border:1px solid #484052!important;
+}
+.field::placeholder,textarea::placeholder{color:#8f8598!important}
+.secondary,.tool-btn,.small-action,.compare-btn,.shape-btn{
+  background:#292431!important;color:#e9dfef!important;border:1px solid #494052!important;
+}
+.primary,.hybrid-hex-row button,.hybrid-wallpaper-palette button{
+  background:#c49bd0!important;color:#211827!important;border:0!important;
+}
+.upload-pill,.personal-image-upload,.widget-upload-button,#wallpapers .wallpaper-upload{
+  background:#302638!important;color:#e6c9ed!important;border:1px dashed #9876a4!important;
+}
+.editor-setup,.editor-canvas-wrap,.editor-tool-panel,.widget-preview-area,
+.notification-preview-wrap,.theme-wallpaper-palette,.wallpaper-palette-card{
+  background:#25212e!important;border-color:#403849!important;
+}
+
+/* Home and navigation remain consistent while other pages are open */
+.drawer{background:#1b1822!important;color:#f2edf5!important;border-color:#393342!important}
+.drawer-head,.drawer-link{color:#eee5f2!important}
+.drawer-link.selected,.drawer-link:active{background:#302638!important;color:#e6c9ed!important}
+.menu,.profile{background:#211d29!important;color:#e6c9ed!important;border-color:#403849!important}
+
+/* App icon editor, generated icon gallery and personal uploads */
+#advancedEditor,#icons .panel,.auto-icon-panel{background:#1d1a25!important;color:#f2edf5!important;border-color:#393342!important}
+.auto-icon-art{border-color:#494052!important}
+.auto-icon-empty,.personal-image-preview{background:#292431!important;color:#aaa0b3!important;border-color:#494052!important}
+.auto-icon-item.selected{background:#302638!important;box-shadow:0 0 0 1px #9876a4!important}
+.auto-icon-item strong{color:#eee5f2!important}
+.personal-image-preview,.personal-widget-preview{border-color:#494052!important}
+.personal-saved-item img{border-color:#494052!important}
+
+/* Widgets: dark editor chrome, but retain the chosen widget artwork/colour. */
+#widgetStudio .widget-preview-area{background:#25212e!important;border-color:#403849!important}
+#widgetStudio .widget-preview{border:1px solid rgba(255,255,255,.14)}
+.widget-swatches .swatch{border-color:#1d1a25!important;box-shadow:0 0 0 1px #51475a!important}
+#savedWidgets .saved-card{background:#1d1a25!important;color:#f2edf5!important}
+
+/* Notifications: dark editor and readable preview text. */
+#notificationStudio .notification-preview-wrap{background:#25212e!important;border-color:#403849!important}
+#notificationStudio .notification-preview{background:#302b38!important;color:#f2edf5!important;border-color:#494052!important}
+#notificationStudio .notification-copy p{color:#c0b6c8!important}
+#notificationStudio .notification-topline span{color:#aaa0b3!important}
+
+/* Wallpaper, collections and settings */
+#wallpapers .panel,#collections .panel,#settings .panel{background:#1d1a25!important;color:#f2edf5!important}
+#wallpapers .wallpaper-preview{border-color:#494052!important}
+#collections .saved-card,#settings .saved-card{background:#25212e!important}
+
+/* Theme Studio's auto-wallpaper palette and swatches */
+#themes .panel{background:#1d1a25!important;color:#f2edf5!important;border-color:#393342!important}
+#themes .panel:before{background:#25212e!important;color:#c0b6c8!important;border-color:#403849!important}
+#themes .theme-wallpaper-palette{background:#25212e!important}
+#themes .theme-wallpaper-palette strong,#themes .palette-title{color:#f2edf5!important}
+.wallpaper-palette-chip,.hybrid-colour-chip{border-color:#1d1a25!important}
+.palette-empty{color:#aaa0b3!important}
+
+/* Avoid changing actual photo previews, generated art, or user-picked swatch colours. */
+img,.wallpaper-preview,.widget-preview,.widget-photo-image,.personal-widget-preview.has-image{background-color:transparent}
