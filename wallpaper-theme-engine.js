@@ -193,7 +193,7 @@
     const widgetHost=document.createElement("div");
     widgetHost.className="panel personal-image-panel";
     widgetHost.id="personalWidgetImagePanel";
-    widgetHost.innerHTML='<h2>Use your own picture in a widget</h2><p class="sub">Give a photo widget its own Pinterest or gallery image.</p><label class="upload-pill personal-image-upload" for="personalWidgetPicker">＋ Choose widget picture</label><input class="hidden" type="file" id="personalWidgetPicker" accept="image/*"><div class="personal-widget-preview" id="personalWidgetPreview"><span>Your widget picture preview</span></div><button class="primary" id="savePersonalWidget" type="button" disabled>Save photo widget</button><p class="hint" id="personalWidgetStatus" role="status">Choose a picture to preview it as a widget.</p><div id="personalWidgetSaved" class="personal-widget-saved"></div>';
+    widgetHost.innerHTML='<h2>Use your own picture in a widget</h2><p class="sub">Give a photo widget its own Pinterest or gallery image.</p><label class="upload-pill personal-image-upload" for="personalWidgetPicker">＋ Choose widget picture</label><input class="hidden" type="file" id="personalWidgetPicker" accept="image/*"><div class="personal-widget-preview" id="personalWidgetPreview"><span>Your widget picture preview</span></div><button class="primary" id="savePersonalWidget" type="button" disabled>Save photo widget</button><button class="secondary" id="addPersonalWidget" type="button" disabled>Add photo widget to home screen</button><p class="hint" id="personalWidgetStatus" role="status">Choose a picture to preview it as a widget.</p><div id="personalWidgetSaved" class="personal-widget-saved"></div>';
     const widgetStudio=$("widgetStudio");
     if(widgetStudio)widgetStudio.after(widgetHost);
     let iconImage="",widgetImage="",iconFileName="My picture";
@@ -255,7 +255,7 @@
     });
     $("personalWidgetPicker").addEventListener("change",async e=>{
       const file=e.target.files&&e.target.files[0];if(!file)return;
-      try{widgetImage=await readImage(file);const preview=$("personalWidgetPreview");preview.style.backgroundImage='url("'+widgetImage+'")';preview.classList.add("has-image");preview.textContent="";$("savePersonalWidget").disabled=false;msgStatus("personalWidgetStatus","Your picture is ready as a photo widget.");}
+      try{widgetImage=await readImage(file);const preview=$("personalWidgetPreview");preview.style.backgroundImage='url("'+widgetImage+'")';preview.classList.add("has-image");preview.textContent="";$("savePersonalWidget").disabled=false;$("addPersonalWidget").disabled=false;msgStatus("personalWidgetStatus","Your picture is ready. Save it here or add it to your Android home screen.");}
       catch(err){msgStatus("personalWidgetStatus",err.message||"Couldn't open that picture. Try another.");}
       e.target.value="";
     });
@@ -263,6 +263,24 @@
       if(!widgetImage)return;
       try{const items=readList("iconStudioPersonalWidgets");items.unshift({name:"Photo widget",image:widgetImage,created:Date.now()});localStorage.setItem("iconStudioPersonalWidgets",JSON.stringify(items.slice(0,20)));renderSavedWidgets();msgStatus("personalWidgetStatus","Photo widget saved in your personal widget collection.");}
       catch(_){msgStatus("personalWidgetStatus","Could not save this picture. Try a smaller image.");}
+    });
+    $("addPersonalWidget").addEventListener("click",()=>{
+      if(!widgetImage)return;
+      const native=window.IconStudioNative;
+      if(!native||!native.isAvailable||!native.isAvailable()){
+        msgStatus("personalWidgetStatus","Install the Android version to add this widget to your home screen. Browser preview can only save the design.");
+        return;
+      }
+      if(!native.isFeatureEnabled("widgets")){
+        msgStatus("personalWidgetStatus","Turn on Master Control and Widgets first.");
+        return;
+      }
+      const colour=$("widgetCustomColour")?.value||"#fffdf9";
+      const saved=native.setWidgetPhoto(widgetImage,"A little moment",colour);
+      if(saved&&!saved.toLowerCase().includes("could not")&&!saved.toLowerCase().includes("switched off")){
+        const result=native.requestStudioWidget();
+        msgStatus("personalWidgetStatus",saved+" "+result);
+      }else msgStatus("personalWidgetStatus",saved||"Could not prepare the widget.");
     });
     renderSavedIcons();renderSavedWidgets();
     function msgStatus(id,message){const node=$(id);if(node)node.textContent=message;}
