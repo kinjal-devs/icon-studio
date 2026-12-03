@@ -92,54 +92,110 @@
 
   const iconPanel = document.querySelector("#icons .panel");
   if (iconPanel) {
+    const editor = document.getElementById("advancedEditor");
+    const appLibrary = document.createElement("section");
+    appLibrary.className = "panel installed-app-library";
+    appLibrary.innerHTML = '<h2>All apps on your phone</h2><p class="sub">Icon Studio reads your launchable apps from Android. Choose any app, customise its icon below, then save it to Icon Studio Home.</p><input class="field" id="installedAppSearch" placeholder="Search all installed apps…" aria-label="Search installed apps"><div class="installed-app-grid" id="installedAppGrid"><p class="hint">Loading apps…</p></div><p class="hint" id="installedAppCount" role="status"></p>';
+    if (editor) iconPanel.insertBefore(appLibrary, editor);
+    else iconPanel.prepend(appLibrary);
+
     const packageField = document.createElement("select");
     packageField.className = "select";
-    packageField.setAttribute("aria-label","Choose an installed Android app");
-    const firstOption = document.createElement("option");
-    firstOption.value = "";
-    firstOption.textContent = "Choose an installed app";
-    packageField.append(firstOption);
+    packageField.id = "nativePackageSelect";
+    packageField.setAttribute("aria-label","Selected installed app");
+    packageField.innerHTML = '<option value="">Choose an installed app</option>';
+    const search = appLibrary.querySelector("#installedAppSearch");
+    const grid = appLibrary.querySelector("#installedAppGrid");
+    const count = appLibrary.querySelector("#installedAppCount");
+    let installed = [];
     try {
-      const installed = JSON.parse(native.getLaunchableApps() || "[]");
+      installed = JSON.parse(native.getLaunchableApps() || "[]");
       installed.sort((a,b) => a.label.localeCompare(b.label));
-      installed.forEach(app => {
-        const option = document.createElement("option");
-        option.value = app.packageName;
-        option.textContent = app.label;
-        option.dataset.label = app.label;
-        packageField.append(option);
+    } catch (_) { installed = []; }
+
+    installed.forEach(app => {
+      const option = document.createElement("option");
+      option.value = app.packageName;
+      option.textContent = app.label;
+      packageField.append(option);
+    });
+
+    const editorSelect = document.getElementById("appSelect");
+    const editorName = document.getElementById("iconName");
+    function chooseApp(app) {
+      packageField.value = app.packageName;
+      if (editorSelect) {
+        let option = Array.from(editorSelect.options).find(o => o.value === app.label);
+        if (!option) { option = new Option(app.label, app.label); editorSelect.add(option); }
+        editorSelect.value = app.label;
+      }
+      if (editorName) editorName.value = app.label.slice(0,20);
+      grid.querySelectorAll(".installed-app-card").forEach(card => card.classList.toggle("selected",card.dataset.package === app.packageName));
+      if (editor) editor.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+    function renderApps() {
+      const term = (search.value || "").trim().toLowerCase();
+      const filtered = installed.filter(app => app.label.toLowerCase().includes(term) || app.packageName.toLowerCase().includes(term));
+      grid.replaceChildren();
+      filtered.forEach(app => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "installed-app-card";
+        card.dataset.package = app.packageName;
+        const icon = document.createElement("span");
+        icon.className = "installed-app-symbol";
+        icon.textContent = (app.label || "?").trim().charAt(0).toUpperCase();
+        const label = document.createElement("span");
+        label.className = "installed-app-label";
+        label.textContent = app.label;
+        card.append(icon,label);
+        card.addEventListener("click", () => chooseApp(app));
+        grid.append(card);
       });
-    } catch (_) {}
-    const personalApp = document.getElementById("personalIconApp");
-    const syncAppChoice = () => {
-      const wanted = personalApp?.value?.toLowerCase();
-      const match = Array.from(packageField.options).find(o => o.dataset.label?.toLowerCase() === wanted);
-      if (match) packageField.value = match.value;
-    };
-    personalApp?.addEventListener("change", syncAppChoice);
-    syncAppChoice();
-    const packageLabel = document.createElement("label");
-    packageLabel.className = "field-label";
-    packageLabel.textContent = "Choose the app this shortcut should open";
+      count.textContent = installed.length ? filtered.length + " of " + installed.length + " apps shown" : "No launchable apps were returned. Check this feature in the installed Android app.";
+      if (!installed.length) grid.innerHTML = '<p class="hint">Installed-app discovery is available in the Android APK, not the browser preview.</p>';
+    }
+    search.addEventListener("input",renderApps);
+    renderApps();
+
+    const selectedLabel = document.createElement("label");
+    selectedLabel.className = "field-label";
+    selectedLabel.textContent = "Selected app for this icon";
+    selectedLabel.append(packageField);
+    const saveLauncher = document.createElement("button");
+    saveLauncher.className = "primary";
+    saveLauncher.type = "button";
+    saveLauncher.textContent = "Save icon to Icon Studio Home";
+    const saveStatus = document.createElement("p");
+    saveStatus.className = "hint";
+    saveStatus.setAttribute("role","status");
+    saveLauncher.addEventListener("click", () => {
+      if (!native.isFeatureEnabled("icons")) { saveStatus.textContent="Turn on Master Control and App Icons first."; return; }
+      const canvas = document.getElementById("advancedCanvas");
+      let data = window.IconStudioSelectedIcon || "";
+      try { if (!data && canvas) data = canvas.toDataURL("image/png"); } catch (_) {}
+      if (!packageField.value) { saveStatus.textContent="Choose an app from All Apps first."; return; }
+      if (!data || data === "data:,") { saveStatus.textContent="Choose an image and customise it in the editor first."; return; }
+      saveStatus.textContent = native.saveLauncherIcon(packageField.value,data);
+    });
     const shortcutButton = document.createElement("button");
     shortcutButton.className = "secondary";
     shortcutButton.type = "button";
-    shortcutButton.textContent = "Create themed home-screen shortcut";
+    shortcutButton.textContent = "Also create a home-screen shortcut";
     const shortcutStatus = document.createElement("p");
     shortcutStatus.className = "hint";
     shortcutStatus.setAttribute("role","status");
     shortcutButton.addEventListener("click", () => {
-      if (!native.isFeatureEnabled("icons")) { shortcutStatus.textContent="Turn on Master Control and App Icons first."; return; }
-      const image = document.getElementById("advancedCanvas");
-      let data = window.IconStudioSelectedIcon || "";
-      try { if (!data) data = image && image.toDataURL("image/png"); } catch (_) {}
-      if (!data || data === "data:,") { shortcutStatus.textContent="Choose an icon image first."; return; }
-      if (!packageField.value) { shortcutStatus.textContent="Choose the installed app you want this icon to open."; return; }
-      shortcutStatus.textContent=native.createThemedShortcut(
-        document.getElementById("iconName")?.value || "Custom app",
-        packageField.value, data
-      );
+      const canvas = document.getElementById("advancedCanvas");
+      let data = "";
+      try { if (canvas) data = canvas.toDataURL("image/png"); } catch (_) {}
+      if (!packageField.value || !data || data === "data:,") { shortcutStatus.textContent="Choose an app and icon image first."; return; }
+      shortcutStatus.textContent = native.createThemedShortcut(editorName?.value || "Custom app",packageField.value,data);
     });
-    iconPanel.append(packageLabel, packageField, shortcutButton, shortcutStatus);
+    const actions = document.createElement("div");
+    actions.className = "installed-app-actions";
+    actions.append(selectedLabel,saveLauncher,saveStatus,shortcutButton,shortcutStatus);
+    if (editor) editor.append(actions);
+    else iconPanel.append(actions);
   }
 })();
