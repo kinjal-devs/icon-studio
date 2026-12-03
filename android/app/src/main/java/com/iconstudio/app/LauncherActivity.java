@@ -123,9 +123,22 @@ public class LauncherActivity extends Activity {
             tile.setPadding(dp(4), dp(10), dp(4), dp(10));
             tile.setTag(info.loadLabel(getPackageManager()).toString().toLowerCase(Locale.ROOT));
             ImageView icon = new ImageView(this);
+            android.content.SharedPreferences controlPrefs =
+                getSharedPreferences("icon_studio_native", MODE_PRIVATE);
+            boolean customIconsEnabled =
+                controlPrefs.getBoolean("master", true) &&
+                controlPrefs.getBoolean("icons", true);
             File custom = new File(new File(getFilesDir(), "launcher-icons"), pkg + ".png");
-            if (custom.exists()) icon.setImageBitmap(BitmapFactory.decodeFile(custom.getAbsolutePath()));
-            else icon.setImageDrawable(info.loadIcon(getPackageManager()));
+            android.graphics.Bitmap customBitmap =
+                customIconsEnabled && custom.exists()
+                    ? BitmapFactory.decodeFile(custom.getAbsolutePath())
+                    : null;
+            if (customBitmap != null) {
+                icon.setImageBitmap(customBitmap);
+            } else {
+                // The original PackageManager icon is never modified or overwritten.
+                icon.setImageDrawable(info.loadIcon(getPackageManager()));
+            }
             LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(54), dp(54));
             tile.addView(icon, iconLp);
             TextView label = text(info.loadLabel(getPackageManager()).toString(), 11, ink);
