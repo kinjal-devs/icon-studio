@@ -9,6 +9,11 @@ import android.net.Uri;
 import android.content.SharedPreferences;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.util.List;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.Icon;
@@ -176,6 +181,53 @@ public class MainActivity extends Activity {
             } catch (Exception e) { return "Could not create shortcut: " + e.getMessage(); }
         }
 
+        @JavascriptInterface public String getLaunchableApps() {
+            try {
+                Intent intent = new Intent(Intent.ACTION_MAIN, null);
+                intent.addCategory(Intent.CATEGORY_LAUNCHER);
+                PackageManager pm = context.getPackageManager();
+                List<ResolveInfo> activities = pm.queryIntentActivities(intent, 0);
+                JSONArray apps = new JSONArray();
+                java.util.Set<String> seen = new java.util.HashSet<>();
+                for (ResolveInfo info : activities) {
+                    if (info.activityInfo == null) continue;
+                    String packageName = info.activityInfo.packageName;
+                    if (packageName.equals(context.getPackageName()) || seen.contains(packageName)) continue;
+                    seen.add(packageName);
+                    JSONObject item = new JSONObject();
+                    item.put("label", info.loadLabel(pm).toString());
+                    item.put("packageName", packageName);
+                    apps.put(item);
+                }
+                return apps.toString();
+            } catch (Exception e) { return "[]"; }
+        }
+
+        @JavascriptInterface public String setWidgetPhoto(String dataUrl, String title, String backgroundColor) {
+            try {
+                if (!prefs.getBoolean("master", true) || !prefs.getBoolean("widgets", true))
+                    return "Widget feature is switched off";
+                String encoded = dataUrl.substring(dataUrl.indexOf(',') + 1);
+                byte[] bytes = Base64.decode(encoded, Base64.DEFAULT);
+                if (bytes.length > 8 * 1024 * 1024) return "Photo is too large for a home-screen widget";
+                Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                if (bitmap == null) return "Could not read that photo";
+                File target = new File(context.getFilesDir(), "studio-widget-photo.png");
+                try (FileOutputStream out = new FileOutputStream(target)) {
+                    bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
+                }
+                bitmap.recycle();
+                prefs.edit()
+                    .putString("widgetTitle", title == null || title.trim().isEmpty() ? "A little moment" : title.trim())
+                    .putString("widgetBackground", backgroundColor == null ? "#FFFDF9" : backgroundColor)
+                    .apply();
+                android.appwidget.AppWidgetManager manager = android.appwidget.AppWidgetManager.getInstance(context);
+                int[] ids = manager.getAppWidgetIds(new ComponentName(context, StudioWidgetProvider.class));
+                StudioWidgetProvider.updateWidgets(context, manager, ids);
+                return "Photo saved for your Icon Studio home-screen widget.";
+            } catch (Exception e) { return "Could not prepare photo widget: " + e.getMessage(); }
+        }
+
         @JavascriptInterface public String requestStudioWidget() {
             try {
                 if (!prefs.getBoolean("master", true) || !prefs.getBoolean("widgets", true))
@@ -189,7 +241,7 @@ public class MainActivity extends Activity {
             } catch (Exception e) { return "Could not add widget: " + e.getMessage(); }
         }
 
-        @JavascriptInterface public void showStudioNotification(String title, String message) {
+        @JavascriptInterface public void showStudioNotification(String title, String message, String accentColour) {
             try {
                 if (!prefs.getBoolean("master", true) || !prefs.getBoolean("notifications", true)) return;
                 if (Build.VERSION.SDK_INT >= 33 &&
@@ -206,7 +258,8 @@ public class MainActivity extends Activity {
                 }
                 Notification.Builder builder = Build.VERSION.SDK_INT >= 26
                     ? new Notification.Builder(context, channel) : new Notification.Builder(context);
-                builder.setSmallIcon(android.R.drawable.ic_menu_gallery)
+                int accent = Color.parseColor(accentColour == null ? "#B58C7E" : accentColour);
+                builder.setSmallIcon(android.R.drawable.ic_menu_gallery).setColor(accent)
                     .setContentTitle(title).setContentText(message).setAutoCancel(true);
                 manager.notify((int) System.currentTimeMillis(), builder.build());
             } catch (Exception ignored) { }
