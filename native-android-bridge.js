@@ -20,13 +20,6 @@
     });
   }
 
-  const master = document.getElementById("master");
-  master?.addEventListener("change", () => native.setMasterEnabled(master.checked));
-  document.getElementById("controls")?.addEventListener("change", event => {
-    const control = event.target.closest(".feature-switch");
-    if (control) native.setFeatureEnabled(control.dataset.id, control.checked);
-  });
-
   const wallpaperPanel = document.querySelector("#wallpapers .panel");
   if (wallpaperPanel) {
     const apply = document.createElement("button");
