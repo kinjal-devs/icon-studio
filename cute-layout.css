@@ -103,3 +103,7 @@ body{font-family:Inter,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif}
 .palette-empty{font-size:10px;color:var(--muted)}
 .auto-icon-item{padding:3px;border-radius:17px;transition:background .15s ease}
 .auto-icon-item.selected{background:#f6eaf1;box-shadow:0 0 0 1px #e4cddd}
+
+#saveWallpaper{display:none!important}
+.theme-wallpaper-palette{padding:12px 13px;margin:0 0 14px;border:1px solid #f0e4eb;border-radius:15px;background:#fbf5f8}
+.theme-wallpaper-palette strong{display:block;font-size:11px;margin-bottom:9px;color:#6b5a6b}
