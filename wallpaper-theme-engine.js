@@ -111,9 +111,7 @@
     return canvas.toDataURL("image/png");
   }
   function showPalette(palette){
-    const host=$("wallpaperPaletteSwatches");if(!host)return;
-    host.replaceChildren();
-    palette.forEach(colour=>{const chip=document.createElement("span");chip.className="wallpaper-palette-chip";chip.style.background=colour;chip.title=colour.toUpperCase();chip.setAttribute("aria-label",colour);host.append(chip)});
+    ["wallpaperPaletteSwatches","themeWallpaperSwatches"].forEach(id=>{const host=$(id);if(!host)return;host.replaceChildren();palette.forEach(colour=>{const chip=document.createElement("span");chip.className="wallpaper-palette-chip";chip.style.background=colour;chip.title=colour.toUpperCase();chip.setAttribute("aria-label",colour);host.append(chip)});});
   }
   function showIcons(palette){
     const host=$("autoIconGrid");if(!host)return;
@@ -172,6 +170,8 @@
     if(!allowed.has(widgetType.value))widgetType.value="note";
     widgetType.dispatchEvent(new Event("change",{bubbles:true}));
   }
+  const themePanel=document.querySelector("#themes .panel");
+  if(themePanel&&!$("themeWallpaperPalette")){const themePalette=document.createElement("div");themePalette.id="themeWallpaperPalette";themePalette.className="theme-wallpaper-palette";themePalette.innerHTML='<strong>Palette from your wallpaper</strong><div id="themeWallpaperSwatches" class="wallpaper-palette-swatches"><span class="palette-empty">Upload a wallpaper to begin.</span></div>';themePanel.insertBefore(themePalette,themePanel.firstChild);}
   const wallpaperTitle=document.querySelector("#wallpapers .panel h2");
   if(wallpaperTitle)wallpaperTitle.textContent="Add your favourite wallpaper";
   const uploadLabel=document.querySelector('label[for="wallpaperPicker"]');
