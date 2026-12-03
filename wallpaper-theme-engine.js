@@ -181,4 +181,92 @@
   const widgetIntro=document.querySelector("#widgets .page-sub");if(widgetIntro)widgetIntro.textContent="A few useful widgets, styled to match your wallpaper.";
   const widgetTitle=document.querySelector("#widgetStudio h2");if(widgetTitle)widgetTitle.textContent="Make a matching widget";
   const notifIntro=document.querySelector("#notifications .page-sub");if(notifIntro)notifIntro.textContent="A simple notification look that follows your theme.";
+
+  // Personal image add-ons: use any gallery image for an individual icon or widget.
+  function imageTools(){
+    const iconHost=document.createElement("div");
+    iconHost.className="panel personal-image-panel";
+    iconHost.id="personalIconImagePanel";
+    iconHost.innerHTML='<h2>Use your own picture</h2><p class="sub">Choose any saved Pinterest or gallery image for an individual app icon.</p><label class="field-label" for="personalIconApp">App shortcut</label><select class="select" id="personalIconApp"><option>Camera</option><option>Gallery</option><option>Phone</option><option>Messages</option><option>Settings</option><option>Calendar</option><option>Music</option><option>Maps</option><option>Custom app</option></select><label class="upload-pill personal-image-upload" for="personalIconPicker">＋ Choose a picture</label><input class="hidden" type="file" id="personalIconPicker" accept="image/*"><div class="personal-image-preview"><img id="personalIconPreview" alt="Your custom icon preview" class="hidden"><span id="personalIconEmpty">Your picture will appear here</span></div><button class="primary" id="usePersonalIcon" type="button" disabled>Use as selected icon</button><button class="secondary" id="savePersonalIcon" type="button" disabled>Save icon design</button><p class="hint" id="personalIconStatus" role="status">Your original image is kept separate from the wallpaper theme.</p><div id="personalIconSaved" class="personal-saved-grid"></div>';
+    const auto=$("wallpaperGeneratedIcons");
+    if(auto)auto.after(iconHost);else iconPage.insertBefore(iconHost,$("advancedEditor"));
+    const widgetHost=document.createElement("div");
+    widgetHost.className="panel personal-image-panel";
+    widgetHost.id="personalWidgetImagePanel";
+    widgetHost.innerHTML='<h2>Use your own picture in a widget</h2><p class="sub">Give a photo widget its own Pinterest or gallery image.</p><label class="upload-pill personal-image-upload" for="personalWidgetPicker">＋ Choose widget picture</label><input class="hidden" type="file" id="personalWidgetPicker" accept="image/*"><div class="personal-widget-preview" id="personalWidgetPreview"><span>Your widget picture preview</span></div><button class="primary" id="savePersonalWidget" type="button" disabled>Save photo widget</button><p class="hint" id="personalWidgetStatus" role="status">Choose a picture to preview it as a widget.</p><div id="personalWidgetSaved" class="personal-widget-saved"></div>';
+    const widgetStudio=$("widgetStudio");
+    if(widgetStudio)widgetStudio.after(widgetHost);
+    let iconImage="",widgetImage="",iconFileName="My picture";
+    const readImage=file=>new Promise((resolve,reject)=>{
+      if(!file||!file.type.startsWith("image/")){reject(new Error("Choose an image file."));return;}
+      if(file.size>18*1024*1024){reject(new Error("Choose an image under 18 MB."));return;}
+      const reader=new FileReader();reader.onerror=reject;reader.onload=()=>{
+        const img=new Image();img.onerror=reject;img.onload=()=>{
+          const scale=Math.min(1,1000/Math.max(img.width,img.height)),canvas=document.createElement("canvas");
+          canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+          canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+          resolve(canvas.toDataURL("image/jpeg",.84));
+        };img.src=reader.result;
+      };reader.readAsDataURL(file);
+    });
+    function iconPng(source){
+      return new Promise((resolve,reject)=>{
+        const img=new Image();img.onerror=reject;img.onload=()=>{
+          const c=document.createElement("canvas");c.width=c.height=512;const x=c.getContext("2d");
+          x.fillStyle="#f4eaf0";x.fillRect(0,0,512,512);x.save();x.beginPath();x.roundRect(0,0,512,512,112);x.clip();
+          const scale=Math.max(512/img.width,512/img.height),w=img.width*scale,h=img.height*scale;
+          x.drawImage(img,(512-w)/2,(512-h)/2,w,h);x.restore();resolve(c.toDataURL("image/png"));
+        };img.src=source;
+      });
+    }
+    function readList(key){try{return JSON.parse(localStorage.getItem(key)||"[]")}catch(_){return[]}}
+    function renderSavedIcons(){
+      const host=$("personalIconSaved");if(!host)return;host.replaceChildren();
+      readList("iconStudioPersonalIcons").forEach(item=>{
+        const card=document.createElement("div");card.className="personal-saved-item";
+        const img=document.createElement("img");img.src=item.image;img.alt=item.app+" custom icon";
+        const label=document.createElement("span");label.textContent=item.app;card.append(img,label);host.append(card);
+      });
+    }
+    function renderSavedWidgets(){
+      const host=$("personalWidgetSaved");if(!host)return;host.replaceChildren();
+      readList("iconStudioPersonalWidgets").forEach(item=>{
+        const card=document.createElement("div");card.className="personal-widget-saved-card";
+        const img=document.createElement("img");img.src=item.image;img.alt="Saved photo widget";
+        const label=document.createElement("span");label.textContent=item.name||"Photo widget";card.append(img,label);host.append(card);
+      });
+    }
+    $("personalIconPicker").addEventListener("change",async e=>{
+      const file=e.target.files&&e.target.files[0];if(!file)return;
+      const msg=$("personalIconStatus");
+      try{iconImage=await readImage(file);iconFileName=file.name||"My picture";const preview=$("personalIconPreview");preview.src=await iconPng(iconImage);preview.classList.remove("hidden");$("personalIconEmpty").classList.add("hidden");$("usePersonalIcon").disabled=false;$("savePersonalIcon").disabled=false;msg.textContent="Picture ready. Choose Use as selected icon or save this design."}
+      catch(err){msg.textContent=err.message||"Couldn't open that picture. Try another."}
+      e.target.value="";
+    });
+    $("usePersonalIcon").addEventListener("click",async()=>{
+      if(!iconImage)return;
+      try{const png=await iconPng(iconImage);window.IconStudioSelectedIcon=png;const app=$("personalIconApp").value;msgStatus("personalIconStatus",app+" picture is now selected for the Android shortcut flow.");}
+      catch(_){msgStatus("personalIconStatus","Couldn't prepare this icon. Please choose another picture.");}
+    });
+    $("savePersonalIcon").addEventListener("click",async()=>{
+      if(!iconImage)return;
+      try{const png=await iconPng(iconImage),app=$("personalIconApp").value,items=readList("iconStudioPersonalIcons");items.unshift({app,image:png,filename:iconFileName,created:Date.now()});localStorage.setItem("iconStudioPersonalIcons",JSON.stringify(items.slice(0,30)));renderSavedIcons();msgStatus("personalIconStatus",app+" picture saved in your custom icon collection.");}
+      catch(_){msgStatus("personalIconStatus","Could not save this icon. Try a smaller image.");}
+    });
+    $("personalWidgetPicker").addEventListener("change",async e=>{
+      const file=e.target.files&&e.target.files[0];if(!file)return;
+      try{widgetImage=await readImage(file);const preview=$("personalWidgetPreview");preview.style.backgroundImage='url("'+widgetImage+'")';preview.classList.add("has-image");preview.textContent="";$("savePersonalWidget").disabled=false;msgStatus("personalWidgetStatus","Your picture is ready as a photo widget.");}
+      catch(err){msgStatus("personalWidgetStatus",err.message||"Couldn't open that picture. Try another.");}
+      e.target.value="";
+    });
+    $("savePersonalWidget").addEventListener("click",()=>{
+      if(!widgetImage)return;
+      try{const items=readList("iconStudioPersonalWidgets");items.unshift({name:"Photo widget",image:widgetImage,created:Date.now()});localStorage.setItem("iconStudioPersonalWidgets",JSON.stringify(items.slice(0,20)));renderSavedWidgets();msgStatus("personalWidgetStatus","Photo widget saved in your personal widget collection.");}
+      catch(_){msgStatus("personalWidgetStatus","Could not save this picture. Try a smaller image.");}
+    });
+    renderSavedIcons();renderSavedWidgets();
+    function msgStatus(id,message){const node=$(id);if(node)node.textContent=message;}
+  }
+  imageTools();
+
 })();
