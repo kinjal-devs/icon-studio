@@ -7,6 +7,8 @@
   const status=$("wallpaperStatus");
   const iconPage=$("icons");
   if(!wallpaperPicker||!iconPage)return;
+  const wallpaperUploadButton=$("wallpaperUploadButton");
+  if(wallpaperUploadButton){wallpaperUploadButton.addEventListener("click",()=>{wallpaperPicker.value="";wallpaperPicker.click();});}
 
   const appNames=[
     ["Camera","camera"],["Gallery","gallery"],["Phone","phone"],["Messages","messages"],
