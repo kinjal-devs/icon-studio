@@ -152,3 +152,6 @@ body,.app{background:var(--bg);color:var(--ink)}.topbar{background:color-mix(in 
 .feature-disabled{opacity:.48;filter:saturate(.55)}
 .feature-off-notice{padding:13px 14px;margin:0 0 14px;border:1px dashed var(--line);border-radius:14px;background:var(--soft);color:var(--ink);font-size:12px;line-height:1.5}
 .icon-studio-master-off .theme-preview,.icon-studio-master-off .widget-preview,.icon-studio-master-off .notification-preview{filter:grayscale(.25)}
+
+#wallpapers .wallpaper-upload{width:100%;font:inherit;cursor:pointer;}
+#wallpapers .wallpaper-upload:focus-visible{outline:3px solid #b58c7e;outline-offset:3px;}
