@@ -108,8 +108,8 @@
     shortcutButton.addEventListener("click", () => {
       if (!native.isFeatureEnabled("icons")) { shortcutStatus.textContent="Turn on Master Control and App Icons first."; return; }
       const image = document.getElementById("advancedCanvas");
-      let data = "";
-      try { data = image && image.toDataURL("image/png"); } catch (_) {}
+      let data = window.IconStudioSelectedIcon || "";
+      try { if (!data) data = image && image.toDataURL("image/png"); } catch (_) {}
       if (!data || data === "data:,") { shortcutStatus.textContent="Choose and save an icon image in the editor first."; return; }
       shortcutStatus.textContent=native.createThemedShortcut(
         document.getElementById("iconName")?.value || "Custom app",
