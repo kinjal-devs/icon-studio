@@ -181,6 +181,27 @@ public class MainActivity extends Activity {
             } catch (Exception e) { return "Could not create shortcut: " + e.getMessage(); }
         }
 
+
+        @JavascriptInterface public String saveLauncherIcon(String packageName, String iconDataUrl) {
+            try {
+                if (packageName == null || packageName.trim().isEmpty()) return "Choose an installed app first";
+                if (iconDataUrl == null || !iconDataUrl.startsWith("data:image/")) return "Choose an icon image first";
+                String encoded = iconDataUrl.substring(iconDataUrl.indexOf(',') + 1);
+                byte[] bytes = Base64.decode(encoded, Base64.DEFAULT);
+                if (bytes.length > 8 * 1024 * 1024) return "Icon image is too large";
+                Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                if (bitmap == null) return "Could not read this icon image";
+                File folder = new File(context.getFilesDir(), "launcher-icons");
+                if (!folder.exists() && !folder.mkdirs()) { bitmap.recycle(); return "Could not create icon storage"; }
+                File target = new File(folder, packageName + ".png");
+                try (FileOutputStream out = new FileOutputStream(target)) {
+                    bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
+                }
+                bitmap.recycle();
+                return "Icon saved. Reopen Icon Studio Home to see the updated icon.";
+            } catch (Exception e) { return "Could not save launcher icon: " + e.getMessage(); }
+        }
+
         @JavascriptInterface public String getLaunchableApps() {
             try {
                 Intent intent = new Intent(Intent.ACTION_MAIN, null);
