@@ -3,19 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f0e9">
+<meta name="theme-color" content="#111016">
 <title>Icon Studio</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="cute-layout.css">
+<link rel="stylesheet" href="cute-layout.css">\n<link rel="stylesheet" href="dark-home.css">
 </head>
 <body>
 <main class="app">
 <header class="topbar"><button class="menu" id="menuBtn" aria-label="Open menu">☰</button><div class="brand"><span class="brandmark">✿</span>Icon Studio</div><div class="top-spacer"></div><button class="profile" aria-label="Profile">♡</button></header>
 <div class="content">
 <section id="home" class="page">
-<div class="hero"><div class="eyebrow">YOUR PHONE, YOUR STYLE</div><h1>A little space to make it yours.</h1><p>Bring your icons, widgets and wallpapers together in one calm, coordinated place.</p></div>
-<div class="panel"><h2>Welcome to your studio</h2><p class="sub">Your personalisation controls, all in one place.</p><div class="stats"><div class="stat"><b>04</b><span>Features</span></div><div class="stat"><b id="activeCount">4</b><span>Currently on</span></div><div class="stat"><b>01</b><span>Studio</span></div></div><div class="master"><div><strong>Master control</strong><small>Turn all personalisation features on or off</small></div><input class="switch" id="master" type="checkbox" checked aria-label="Master control"></div><div class="section-label">Feature controls</div><div id="controls"></div><div class="note">These switches control the studio preview and, in the installed Android app, the supported phone features. Android may ask you to confirm wallpaper or shortcut changes.</div></div>
-<div class="panel"><h2>Explore</h2><p class="sub">Choose what you would like to personalise.</p><div class="tiles"><button class="tile" data-go="themes"><span class="feature-icon">✿</span><span><strong>Theme Studio</strong><small>Choose a palette for the whole app</small></span></button><button class="tile" data-go="icons"><span class="feature-icon">▦</span><span><strong>App Icons</strong><small>Customise your app shortcuts</small></span></button><button class="tile" data-go="widgets"><span class="feature-icon">▣</span><span><strong>Widgets</strong><small>Create useful home-screen widgets</small></span></button><button class="tile" data-go="wallpapers"><span class="feature-icon">▧</span><span><strong>Wallpapers</strong><small>Choose a background for your phone</small></span></button><button class="tile" data-go="notifications"><span class="feature-icon">♧</span><span><strong>Notifications</strong><small>Style Icon Studio notifications</small></span></button><button class="tile" data-go="collections"><span class="feature-icon">♡</span><span><strong>Collections</strong><small>Keep matching designs together</small></span></button></div></div>
+  <div class="home-hero">
+    <div class="home-hero-top"><span class="home-kicker">✦ YOUR PERSONAL SPACE</span><span class="home-ready"><i></i> READY TO STYLE</span></div>
+    <div class="home-hero-copy">
+      <p class="home-overline">ICON STUDIO / 01</p>
+      <h1>Make your phone<br>feel like <em>you.</em></h1>
+      <p class="home-intro">One little studio for the details that make your screen yours.</p>
+    </div>
+    <div class="home-orbit-art" aria-hidden="true"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="orbit-core">✦</span><span class="orbit-spark spark-one">✧</span><span class="orbit-spark spark-two">✦</span></div>
+    <div class="home-hero-actions"><button class="home-primary" data-go="wallpapers" type="button">Choose a wallpaper <span>↗</span></button><button class="home-quiet-link" data-go="themes" type="button">Explore themes <span>→</span></button></div>
+  </div>
+
+  <section class="home-status-card" aria-label="Studio status">
+    <div class="home-section-heading"><div><span class="home-overline">YOUR STUDIO</span><h2>Everything in sync</h2></div><span class="home-status-mark">✦</span></div>
+    <div class="home-stat-row">
+      <div class="home-stat"><strong id="activeCount">4</strong><span>features active</span></div>
+      <div class="home-stat-divider"></div>
+      <div class="home-stat"><strong>01</strong><span>creative space</span></div>
+      <label class="home-master" for="master"><span><strong>Master control</strong><small>Pause studio features</small></span><input class="switch" id="master" type="checkbox" checked aria-label="Master control"></label>
+    </div>
+    <div id="controls" class="home-hidden-controls"></div>
+    <p class="home-footnote">Supported phone changes may ask for your confirmation in Android.</p>
+  </section>
+
+  <section class="home-quick-section">
+    <div class="home-section-heading"><div><span class="home-overline">MAKE IT YOURS</span><h2>Jump back in</h2></div><span class="home-section-count">04 TOOLS</span></div>
+    <div class="home-quick-grid">
+      <button class="home-tool-card tool-wallpaper" data-go="wallpapers" type="button"><span class="home-tool-icon">▧</span><span class="home-tool-name">Wallpapers</span><small>Set the mood</small><span class="home-tool-arrow">↗</span></button>
+      <button class="home-tool-card tool-icons" data-go="icons" type="button"><span class="home-tool-icon">▦</span><span class="home-tool-name">App icons</span><small>Make them match</small><span class="home-tool-arrow">↗</span></button>
+      <button class="home-tool-card tool-widgets" data-go="widgets" type="button"><span class="home-tool-icon">▣</span><span class="home-tool-name">Widgets</span><small>Little screen details</small><span class="home-tool-arrow">↗</span></button>
+      <button class="home-tool-card tool-themes" data-go="themes" type="button"><span class="home-tool-icon">◒</span><span class="home-tool-name">Theme studio</span><small>Find your palette</small><span class="home-tool-arrow">↗</span></button>
+    </div>
+  </section>
+
+  <button class="home-more-card" data-go="notifications" type="button"><span class="home-more-icon">♧</span><span><strong>Notification studio</strong><small>Preview a matching notification style</small></span><span class="home-more-arrow">→</span></button>
+  <div class="home-bottom-note"><span>✦</span> Curate the little things. Create a look that feels like yours.</div>
 </section>
 <section id="themes" class="page hidden"><h1 class="page-title">Theme Studio</h1><p class="page-sub">Choose one palette to coordinate the whole studio.</p><div class="panel"><h2>Colour palettes</h2><p class="sub">Apply a preset, then fine-tune your colours.</p><div class="theme-grid"><button class="theme-preset active" data-preset="blush"><span class="theme-dots"><i></i><i></i><i></i></span><strong>Blush</strong><small>Soft rose & cream</small></button><button class="theme-preset" data-preset="sage"><span class="theme-dots"><i></i><i></i><i></i></span><strong>Sage</strong><small>Garden greens</small></button><button class="theme-preset" data-preset="lilac"><span class="theme-dots"><i></i><i></i><i></i></span><strong>Lavender</strong><small>Dreamy violet</small></button><button class="theme-preset" data-preset="ocean"><span class="theme-dots"><i></i><i></i><i></i></span><strong>Ocean</strong><small>Blue & airy</small></button><button class="theme-preset" data-preset="cocoa"><span class="theme-dots"><i></i><i></i><i></i></span><strong>Cocoa</strong><small>Warm earth</small></button><button class="theme-preset" data-preset="night"><span class="theme-dots"><i></i><i></i><i></i></span><strong>Midnight</strong><small>Calm dark</small></button></div><div class="theme-preview"><div class="theme-preview-head"><span class="theme-preview-icon">✿</span><div><strong>Theme preview</strong><small>Icon Studio · your palette</small></div></div><div class="theme-preview-row"><span>App icon</span><span class="theme-preview-chip">✦</span><span>Widget</span><span class="theme-preview-widget">A little note</span></div><div class="theme-preview-notice"><span>♡</span><div><strong>Notification preview</strong><small>Your colors, together</small></div></div></div><div class="theme-color-grid"><label>Accent / app color<input type="color" id="themeAccent" value="#b58c7e"></label><label>App background<input type="color" id="themeBg" value="#f5f0e9"></label><label>Card color<input type="color" id="themePanel" value="#fffdf9"></label><label>Text color<input type="color" id="themeInk" value="#4d443d"></label><label>Soft color<input type="color" id="themeSoft" value="#f1e4dc"></label><label>Notification accent<input type="color" id="themeNotification" value="#b58c7e"></label></div><button class="primary" id="saveTheme">Save my theme</button><button class="secondary" id="resetTheme">Reset theme</button><p class="hint" id="themeStatus" role="status">Theme settings are saved locally on this device.</p></div><div class="note">This changes Icon Studio's colors and its previews only. Android system colors and other apps are not modified.</div></section>\n<section id="icons" class="page hidden">
 <h1 class="page-title">App Icons</h1><p class="page-sub">Create a custom look for your Android home screen.</p>
@@ -106,6 +138,13 @@
 <section id="settings" class="page hidden"><h1 class="page-title">Settings</h1><p class="page-sub">Manage your personalisation studio.</p><div class="panel"><h2>App controls</h2><p class="sub">Feature switches are separate from Android permissions. Turning a feature off here does not automatically remove shortcuts or widgets already placed on your home screen.</p></div></section>
 <div class="footer">Icon Studio · A personalisation project</div>
 </div></main>
+<nav class="bottom-nav" aria-label="Primary navigation">
+  <button class="bottom-link active" data-page="home" type="button"><span>⌂</span><small>Home</small></button>
+  <button class="bottom-link" data-page="wallpapers" type="button"><span>▧</span><small>Wallpaper</small></button>
+  <button class="bottom-link" data-page="icons" type="button"><span>▦</span><small>Icons</small></button>
+  <button class="bottom-link" data-page="widgets" type="button"><span>▣</span><small>Widgets</small></button>
+  <button class="bottom-link bottom-more" id="moreBtn" type="button"><span>•••</span><small>More</small></button>
+</nav>
 <div class="drawer-backdrop" id="backdrop"></div><nav class="drawer" id="drawer" aria-label="App menu"><div class="drawer-head"><span>✿ &nbsp; Icon Studio</span><button class="close" id="closeBtn" aria-label="Close menu">×</button></div><button class="drawer-link selected" data-page="home"><span>⌂</span>Overview</button><button class="drawer-link" data-page="themes"><span>✿</span>Theme Studio</button><button class="drawer-link" data-page="icons"><span>▦</span>App Icons</button><button class="drawer-link" data-page="widgets"><span>▣</span>Widgets</button><button class="drawer-link" data-page="notifications"><span>♧</span>Notifications</button><button class="drawer-link" data-page="wallpapers"><span>▧</span>Wallpapers</button><button class="drawer-link" data-page="collections"><span>♡</span>Collections</button><button class="drawer-link" data-page="settings"><span>⚙</span>Settings</button></nav>
 <script src="script.js" defer></script>
 <script src="hybrid-theme-engine.js" defer></script>
