@@ -94,3 +94,12 @@ body{font-family:Inter,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif}
 #collections .panel{background:linear-gradient(145deg,#fffdfb,#fbf3f8)!important}
 #settings .panel{background:#fffdfb!important}
 @media(max-width:360px){.content{padding:14px 12px 28px}.hero{padding:20px 16px}.hero h1{font-size:24px}.auto-icon-grid{gap:10px 6px}.auto-icon-art{border-radius:17px}.tile{padding:10px 8px}}
+
+.wallpaper-palette-card{padding:13px 14px;margin:12px 0 4px;border:1px solid #f0e4eb;border-radius:16px;background:#fbf5f8}
+.palette-title{font-size:12px;font-weight:800;color:#665766}
+.palette-description{font-size:10px;line-height:1.5;color:var(--muted);margin:4px 0 11px}
+.wallpaper-palette-swatches{display:flex;align-items:center;gap:9px;min-height:30px}
+.wallpaper-palette-chip{width:30px;height:30px;border-radius:10px;border:2px solid #fff;box-shadow:0 0 0 1px #e8dce5}
+.palette-empty{font-size:10px;color:var(--muted)}
+.auto-icon-item{padding:3px;border-radius:17px;transition:background .15s ease}
+.auto-icon-item.selected{background:#f6eaf1;box-shadow:0 0 0 1px #e4cddd}
