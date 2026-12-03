@@ -182,6 +182,63 @@ public class MainActivity extends Activity {
         }
 
 
+        @JavascriptInterface public String saveLauncherTheme(String accent, String background, String panel, String ink, String soft, String notification) {
+            try {
+                // Validate every colour before persisting it for the native launcher.
+                Color.parseColor(accent); Color.parseColor(background); Color.parseColor(panel);
+                Color.parseColor(ink); Color.parseColor(soft); Color.parseColor(notification);
+                prefs.edit()
+                    .putString("launcherAccent", accent)
+                    .putString("launcherBg", background)
+                    .putString("launcherPanel", panel)
+                    .putString("launcherInk", ink)
+                    .putString("launcherSoft", soft)
+                    .putString("launcherNotification", notification)
+                    .apply();
+                return "Theme saved. Icon Studio Home will use these colours when you return to it.";
+            } catch (Exception e) {
+                return "Could not save the launcher palette. Check the selected colours.";
+            }
+        }
+
+        @JavascriptInterface public String saveWidgetDesign(String title, String subtitle, String backgroundColor, String textColor, String photoDataUrl) {
+            try {
+                if (!prefs.getBoolean("master", true) || !prefs.getBoolean("widgets", true))
+                    return "Turn on Master Control and Widgets first.";
+                int bg = Color.parseColor(backgroundColor == null ? "#292431" : backgroundColor);
+                int fg = Color.parseColor(textColor == null ? "#F2EDF5" : textColor);
+                String safeTitle = title == null || title.trim().isEmpty() ? "A little moment" : title.trim();
+                String safeSubtitle = subtitle == null ? "Designed with Icon Studio" : subtitle.trim();
+                if (photoDataUrl != null && photoDataUrl.startsWith("data:image/")) {
+                    String encoded = photoDataUrl.substring(photoDataUrl.indexOf(',') + 1);
+                    byte[] bytes = Base64.decode(encoded, Base64.DEFAULT);
+                    if (bytes.length > 8 * 1024 * 1024) return "Widget photo is too large (8 MB limit).";
+                    Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                    if (bitmap == null) return "Could not read the widget photo.";
+                    File target = new File(context.getFilesDir(), "studio-widget-photo.png");
+                    try (FileOutputStream out = new FileOutputStream(target)) {
+                        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
+                    }
+                    bitmap.recycle();
+                } else {
+                    File oldPhoto = new File(context.getFilesDir(), "studio-widget-photo.png");
+                    if (oldPhoto.exists()) oldPhoto.delete();
+                }
+                prefs.edit()
+                    .putString("widgetTitle", safeTitle)
+                    .putString("widgetSubtitle", safeSubtitle)
+                    .putString("widgetBackground", String.format("#%06X", (0xFFFFFF & bg)))
+                    .putString("widgetText", String.format("#%06X", (0xFFFFFF & fg)))
+                    .apply();
+                android.appwidget.AppWidgetManager manager = android.appwidget.AppWidgetManager.getInstance(context);
+                int[] ids = manager.getAppWidgetIds(new ComponentName(context, StudioWidgetProvider.class));
+                StudioWidgetProvider.updateWidgets(context, manager, ids);
+                return "Native widget design saved. Add or reopen the Icon Studio widget to see it.";
+            } catch (Exception e) {
+                return "Could not save the Android widget: " + e.getMessage();
+            }
+        }
+
         @JavascriptInterface public String saveLauncherIcon(String packageName, String iconDataUrl) {
             try {
                 if (packageName == null || packageName.trim().isEmpty()) return "Choose an installed app first";
