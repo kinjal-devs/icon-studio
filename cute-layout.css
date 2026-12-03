@@ -1,0 +1,96 @@
+/* Icon Studio — cute, calm, simplified layout */
+:root{
+  --bg:#fbf7f3;--panel:#fffdfb;--ink:#514650;--muted:#968995;--line:#eee4ec;
+  --accent:#b98da9;--soft:#f5eaf1;--sage:#a8bba9;--shadow:0 8px 24px rgba(99,72,91,.07);
+}
+html,body,.app{background:var(--bg)!important;color:var(--ink)!important}
+body{font-family:Inter,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{max-width:480px;padding-bottom:42px}
+.topbar{height:64px;padding:0 18px;background:rgba(251,247,243,.94)!important;border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
+.brand{font-weight:800;letter-spacing:-.35px}.brandmark{background:#f4e6ef!important;color:#aa7f9d!important;border-radius:14px!important}
+.menu,.profile{border:0!important;background:#f5eaf1!important;color:#9b7890!important;border-radius:14px!important}
+.content{padding:18px 16px 34px}
+.hero{padding:24px 20px 22px;border-radius:26px;background:linear-gradient(135deg,#f8eaf1 0%,#f7eee7 55%,#eaf1eb 100%);border:1px solid #f0e4eb;box-shadow:var(--shadow)}
+.hero .eyebrow{color:#a17d97;letter-spacing:1.6px;font-size:9px;font-weight:850}
+.hero h1{font-size:27px;line-height:1.14;letter-spacing:-.9px;margin:9px 0 8px;color:#584a56}
+.hero p{font-size:12px;line-height:1.6;color:#897b88;max-width:290px}
+.page-title{font-size:25px;letter-spacing:-.7px;margin:6px 0 4px;color:#584a56}
+.page-sub{font-size:12px;color:var(--muted);margin:0 0 17px}
+.panel,.tile,.drawer,.theme-preview{background:var(--panel)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:22px!important;box-shadow:var(--shadow)}
+.panel{padding:17px;margin:13px 0}
+.panel h2{font-size:16px;letter-spacing:-.25px;margin:0 0 4px}
+.sub,.hint,.note{color:var(--muted)!important;font-size:11px;line-height:1.55}
+.note{background:#f8f0f4!important;border:1px solid #f0e4eb!important;border-radius:15px!important;padding:12px!important}
+.stats{gap:8px}.stat{background:#f8f0f4!important;border:1px solid #f1e6ec;border-radius:15px!important;padding:12px 8px}
+.stat b{font-size:18px;color:#a57d98}.stat span{font-size:9px;color:var(--muted)}
+.master{background:#f8f0f4!important;border:1px solid #f0e5ec;border-radius:17px!important;padding:13px;margin-top:12px}
+.master strong{font-size:13px}.master small{font-size:10px;color:var(--muted)}
+.section-label{font-size:10px;letter-spacing:1px;color:#a17f96;font-weight:800}
+#controls{display:none!important}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.tile{display:flex;align-items:center;gap:10px;text-align:left;padding:13px 11px;min-height:76px}
+.tile .feature-icon{width:37px;height:37px;flex:none;border-radius:13px;background:#f5eaf1!important;color:#a17b96!important}
+.tile strong{font-size:11px;display:block}.tile small{font-size:9px;color:var(--muted);display:block;line-height:1.35;margin-top:2px}
+.primary,.secondary,.tool-btn,.small-action{border-radius:14px!important;min-height:43px;font-weight:750}
+.primary{background:linear-gradient(135deg,#b98da9,#c9a3b9)!important;color:white!important;box-shadow:0 5px 13px #b98da928}
+.secondary,.tool-btn,.small-action{background:#f8f1f5!important;border:1px solid #eee2eb!important;color:#8e7187!important}
+.field,.select,textarea{border:1px solid var(--line)!important;border-radius:13px!important;background:#fff!important;color:var(--ink)!important;min-height:43px}
+.drawer{border-radius:0 24px 24px 0!important;padding:16px}
+.drawer-head{padding:10px 4px 18px;color:#a17d97;font-weight:800}
+.drawer-link{border:0!important;border-radius:13px!important;margin:3px 0;color:#756875!important;padding:12px}
+.drawer-link.selected{background:#f5eaf1!important;color:#a17b96!important}
+.hidden{display:none!important}
+.footer{text-align:center;color:#b1a4ae;font-size:10px;padding:18px 0}
+
+/* Wallpaper is the starting point: one clear upload action */
+#wallpapers .wallpapers{display:none!important}
+#wallpapers .panel{padding:16px}
+#wallpapers .panel h2{font-size:17px}
+#wallpapers .wallpaper-upload{display:flex;align-items:center;justify-content:center;min-height:50px;margin:12px 0 14px;border:1.5px dashed #caa8be!important;border-radius:16px;background:#fbf3f8!important;color:#98738e!important;font-size:12px;font-weight:800}
+#wallpapers .wallpaper-preview{max-width:235px;border-radius:24px;box-shadow:0 12px 28px rgba(83,62,79,.13)}
+#wallpapers .wallpaper-actions{display:grid;grid-template-columns:1fr;gap:8px}
+#exportWallpaper{display:none!important}
+#useWallpaperInStudio{display:none!important}
+#wallpaperStatus{min-height:18px}
+
+/* Palette is automatic; avoid extra manual colour menus */
+#themes .theme-grid,#themes .theme-color-grid,#themes .theme-preview,#hybridPaletteTools{display:none!important}
+#themes .panel:before{content:"Your colours will be picked from the wallpaper you upload.";display:block;background:#f8f0f4;border:1px solid #f0e5ec;border-radius:14px;padding:12px;color:#8e7c8c;font-size:11px;line-height:1.5;margin-bottom:13px}
+#saveTheme,#resetTheme{display:none!important}
+
+/* Generated app icon gallery */
+.auto-icon-panel{padding:17px}
+.auto-icon-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.auto-icon-heading h2{margin:0;font-size:16px}
+.auto-icon-heading p{margin:4px 0 0;font-size:10px;color:var(--muted)}
+.auto-icon-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px 8px;margin:16px 0 5px}
+.auto-icon-item{min-width:0;text-align:center}
+.auto-icon-art{width:100%;aspect-ratio:1;border-radius:22px;display:grid;place-items:center;overflow:hidden;background:#f4e8ef;box-shadow:0 7px 15px rgba(94,65,88,.12);border:1px solid rgba(255,255,255,.8)}
+.auto-icon-art img{width:100%;height:100%;object-fit:cover}
+.auto-icon-item strong{display:block;font-size:10px;font-weight:700;margin-top:6px;color:var(--ink)}
+.auto-icon-item button{border:0;background:transparent;color:#a27b97;font-size:9px;font-weight:800;padding:4px}
+.auto-icon-empty{padding:20px 14px;border:1px dashed #e6d5e1;border-radius:16px;text-align:center;color:var(--muted);font-size:11px;line-height:1.5;background:#fdf9fb}
+#advancedEditor{display:none!important}
+#icons .panel:not(.auto-icon-panel){padding:14px}
+#icons .note{margin-top:12px}
+
+/* Widgets inherit the generated wallpaper palette */
+#widgetStudio .widget-preview-area{background:#fbf3f8!important;border:1px solid #f0e4ec;border-radius:18px;padding:15px}
+#widgetPreview{border-radius:22px;box-shadow:0 9px 22px rgba(85,62,82,.12)}
+#widgetStudio #widgetDynamicControls{margin-top:10px}
+#widgetStudio #widgetSizeChoice,#widgetStudio .widget-swatches{display:none!important}
+#widgetStudio label[for="widgetCustomColour"]{display:none!important}
+#widgetCustomColour{display:none!important}
+#widgetStudio .field-label{margin-top:13px}
+#savedWidgets .saved-card{border-radius:15px}
+
+/* Notifications: one simple preview and text, colour follows wallpaper */
+#notificationStyleChoice,#notificationIconChoice{display:none!important}
+#notificationStudio label[for="notificationColour"],#notificationColour,#notificationPreviewToggle,.notification-pref{display:none!important}
+#notificationStudio .notification-preview-wrap{background:#faf4f8!important;border-radius:17px}
+#notificationStudio .notification-preview{border-radius:15px}
+
+/* Saved designs and collections */
+#collections .panel{background:linear-gradient(145deg,#fffdfb,#fbf3f8)!important}
+#settings .panel{background:#fffdfb!important}
+@media(max-width:360px){.content{padding:14px 12px 28px}.hero{padding:20px 16px}.hero h1{font-size:24px}.auto-icon-grid{gap:10px 6px}.auto-icon-art{border-radius:17px}.tile{padding:10px 8px}}
