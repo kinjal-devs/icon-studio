@@ -192,10 +192,88 @@
       if (!packageField.value || !data || data === "data:,") { shortcutStatus.textContent="Choose an app and icon image first."; return; }
       shortcutStatus.textContent = native.createThemedShortcut(editorName?.value || "Custom app",packageField.value,data);
     });
+    const generateButton = document.createElement("button");
+    generateButton.className = "secondary";
+    generateButton.type = "button";
+    generateButton.textContent = "Create matching icon from my theme";
+    const generateStatus = document.createElement("p");
+    generateStatus.className = "hint";
+    generateStatus.setAttribute("role","status");
+    generateButton.addEventListener("click", () => {
+      const app = installed.find(item => item.packageName === packageField.value);
+      if (!app) { generateStatus.textContent = "Choose an installed app first."; return; }
+      if (!native.isFeatureEnabled("icons")) { generateStatus.textContent = "Turn on Master Control and App Icons first."; return; }
+      let theme = {};
+      try { theme = JSON.parse(localStorage.getItem("iconStudioTheme") || "{}"); } catch (_) {}
+      let palette = [];
+      try { palette = JSON.parse(localStorage.getItem("iconStudioWallpaperPalette") || "[]"); } catch (_) {}
+      const accent = (palette[0] || theme.accent || "#C49BD0").toString();
+      const secondary = (palette[1] || theme.soft || "#302638").toString();
+      const ink = (theme.ink || "#FFFFFF").toString();
+      const canvas = document.createElement("canvas");
+      canvas.width = 512; canvas.height = 512;
+      const ctx = canvas.getContext("2d");
+      const gradient = ctx.createLinearGradient(0,0,512,512);
+      gradient.addColorStop(0,accent); gradient.addColorStop(1,secondary);
+      ctx.fillStyle = gradient; ctx.beginPath(); ctx.roundRect(0,0,512,512,112); ctx.fill();
+      ctx.fillStyle = ink; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = "700 220px system-ui, sans-serif";
+      ctx.fillText((app.label || "?").trim().charAt(0).toUpperCase(),256,258);
+      ctx.globalAlpha = .72; ctx.beginPath(); ctx.arc(392,116,28,0,Math.PI*2); ctx.fill();
+      const result = native.saveLauncherIcon(app.packageName,canvas.toDataURL("image/png"));
+      generateStatus.textContent = result;
+      if (result && result.startsWith("Icon saved")) saveStatus.textContent = result;
+    });
+
     const actions = document.createElement("div");
     actions.className = "installed-app-actions";
-    actions.append(selectedLabel,saveLauncher,saveStatus,shortcutButton,shortcutStatus);
+    actions.append(selectedLabel,saveLauncher,saveStatus,shortcutButton,shortcutStatus,generateButton,generateStatus);
     if (editor) editor.append(actions);
     else iconPanel.append(actions);
   }
+
+  // Persist the chosen palette for the native launcher, not just the WebView preview.
+  document.getElementById("saveTheme")?.addEventListener("click", () => {
+    try {
+      const theme = JSON.parse(localStorage.getItem("iconStudioTheme") || "{}");
+      const result = native.saveLauncherTheme(
+        theme.accent || "#C49BD0", theme.bg || "#111016",
+        theme.panel || "#1D1A25", theme.ink || "#F2EDF5",
+        theme.soft || "#292431", theme.notification || theme.accent || "#C49BD0"
+      );
+      const status = document.getElementById("themeStatus");
+      if (status) status.textContent = result;
+    } catch (_) {
+      const status = document.getElementById("themeStatus");
+      if (status) status.textContent = "Could not send this palette to the Android launcher.";
+    }
+  });
+  document.getElementById("resetTheme")?.addEventListener("click", () => {
+    const result = native.saveLauncherTheme("#C49BD0","#111016","#1D1A25","#F2EDF5","#292431","#C49BD0");
+    const status = document.getElementById("themeStatus");
+    if (status) status.textContent = result;
+  });
+
+  // Save the latest Widget Studio design into the real Android AppWidget provider.
+  document.getElementById("saveWidget")?.addEventListener("click", () => {
+    try {
+      const items = JSON.parse(localStorage.getItem("iconStudioWidgets") || "[]");
+      const item = items[0];
+      if (!item) return;
+      const fields = item.fields || {};
+      const title = fields.wTitle || item.name || "A little moment";
+      const subtitle = fields.wCaption || fields.wBody || fields.wArtist || "Designed with Icon Studio";
+      const background = item.colour || "#292431";
+      const hex = background.replace("#","");
+      const red = parseInt(hex.slice(0,2),16), green = parseInt(hex.slice(2,4),16), blue = parseInt(hex.slice(4,6),16);
+      const textColour = (red*0.299+green*0.587+blue*0.114) > 150 ? "#292431" : "#F2EDF5";
+      const photo = item.type === "photo" ? ((item.photos && item.photos[0]) || "") : (item.photo || "");
+      const result = native.saveWidgetDesign(title,subtitle,background,textColour,photo);
+      const status = document.getElementById("widgetStatus");
+      if (status) status.textContent = result;
+    } catch (_) {
+      const status = document.getElementById("widgetStatus");
+      if (status) status.textContent = "Could not connect this design to the Android widget.";
+    }
+  });
 })();
