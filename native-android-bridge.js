@@ -118,6 +118,9 @@
     };
     personalApp?.addEventListener("change", syncAppChoice);
     syncAppChoice();
+    const packageLabel = document.createElement("label");
+    packageLabel.className = "field-label";
+    packageLabel.textContent = "Choose the app this shortcut should open";
     const shortcutButton = document.createElement("button");
     shortcutButton.className = "secondary";
     shortcutButton.type = "button";
@@ -137,6 +140,6 @@
         packageField.value, data
       );
     });
-    iconPanel.append(packageField, shortcutButton, shortcutStatus);
+    iconPanel.append(packageLabel, packageField, shortcutButton, shortcutStatus);
   }
 })();
