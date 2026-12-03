@@ -3,13 +3,17 @@
   const native = window.IconStudioNative;
   if (!native || !native.isAvailable || !native.isAvailable()) return;
 
-  const homePanel = document.querySelector("#home .panel");
+  const homePanel = document.querySelector("#home .home-status-card");
   if (homePanel) {
     const card = document.createElement("div");
     card.className = "panel";
     card.id = "nativeDevicePanel";
-    card.innerHTML = '<h2>Phone integration</h2><p class="sub">Native Android actions are available in the installed app.</p><p class="hint" id="nativeStatus" role="status">Connected to Android.</p><button class="secondary" id="nativeAddWidget" type="button">Add Icon Studio widget</button>';
+    card.innerHTML = '<h2>Make Icon Studio your Home screen</h2><p class="sub">Use the Icon Studio app drawer and themed icons as your phone launcher.</p><button class="secondary" id="nativeSetHome" type="button">Choose Icon Studio as Home app</button><p class="hint" id="nativeStatus" role="status">Android will ask you to confirm your preferred Home app.</p><button class="secondary" id="nativeAddWidget" type="button">Add Icon Studio widget</button>';
     homePanel.insertAdjacentElement("afterend", card);
+    card.querySelector("#nativeSetHome").addEventListener("click", () => {
+      const result = native.openHomeSettings();
+      card.querySelector("#nativeStatus").textContent = result || "Choose Icon Studio as your Home app in Android settings.";
+    });
     card.querySelector("#nativeAddWidget").addEventListener("click", () => {
       const result = native.requestStudioWidget();
       card.querySelector("#nativeStatus").textContent = result || "Android widget request sent.";
